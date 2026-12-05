@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Database & Local Data
+*.db
+*.db-journal
+*.db-wal
+data/*.db
+data/*.db-journal
+data/*.db-wal
+*.sqlite
+*.sqlite3
+
+# AI Models & Audio
+models/
+temp_audio/
+*.wav
+*.mp3
+*.m4a
+*.webm
+*.ogg
+*.flac
+
+# Keep sample/test audio metadata if tracked, ignore large binaries unless explicitly added
+!test_audio/.gitkeep
+!models/.gitkeep
+!data/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

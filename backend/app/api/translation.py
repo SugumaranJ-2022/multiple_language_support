@@ -1,0 +1,185 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.security import (
+    cleanup_temp_files,
+    create_safe_temp_file,
+    sanitize_filename,
+    validate_audio_extension,
+    validate_content_type,
+)
+from app.database.session import get_db
+from app.repositories import settings_repo, translation_repo
+from app.schemas.api_schemas import (
+    HistoryCreateRequest,
+    LanguageMetadataSchema,
+    SegmentSchema,
+    TranslationResponse,
+)
+from app.services.audio_processor import AudioProcessingError, decode_audio_file
+from app.services.speech_engine import speech_engine
+
+router = APIRouter(prefix="/api", tags=["translation"])
+
+
+async def _handle_audio_translation(
+    file: UploadFile,
+    source_type: str,
+    language_override: str | None,
+    save_to_history: bool | None,
+    title: str | None,
+    db: Session,
+) -> TranslationResponse:
+    safe_name = sanitize_filename(file.filename)
+    try:
+        ext = validate_audio_extension(safe_name)
+        validate_content_type(file.content_type)
+    except ValueError as exc:
+        raise HTTPException(status_code=415, detail=str(exc)) from exc
+
+    temp_path = create_safe_temp_file(suffix=ext)
+    try:
+        total_bytes = 0
+        max_bytes = settings.max_upload_size_bytes
+        with temp_path.open("wb") as out:
+            while True:
+                chunk = await file.read(1024 * 1024)
+                if not chunk:
+                    break
+                total_bytes += len(chunk)
+                if total_bytes > max_bytes:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"File size exceeds the {settings.MAX_UPLOAD_SIZE_MB} MB limit.",
+                    )
+                out.write(chunk)
+
+        if total_bytes == 0:
+            raise HTTPException(status_code=400, detail="The uploaded audio file is empty.")
+
+        try:
+            processed = decode_audio_file(temp_path)
+        except AudioProcessingError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        app_cfg = settings_repo.get_settings(db)
+        effective_override = language_override or (
+            None if app_cfg.auto_language_detection else app_cfg.language_override
+        )
+
+        try:
+            result = await speech_engine.translate_audio(
+                samples=processed.samples,
+                duration_seconds=processed.duration_seconds,
+                is_silent=processed.is_silent,
+                language_override=effective_override,
+                grammar_correction=app_cfg.grammar_correction,
+                vad_enabled=app_cfg.vad_enabled,
+                model_name=app_cfg.selected_model,  # type: ignore[arg-type]
+            )
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="The translation service encountered an error while processing the audio.",
+            ) from exc
+
+        segments_schema = [
+            SegmentSchema(
+                segment_index=s.segment_index,
+                start_time=s.start_time,
+                end_time=s.end_time,
+                detected_language=s.detected_language,
+                language_probability=s.language_probability,
+                english_text=s.english_text,
+                is_final=s.is_final,
+                validation_status=s.validation_status,
+                user_notice=s.user_notice,
+            )
+            for s in result.segments
+        ]
+
+        should_save = app_cfg.save_history if save_to_history is None else save_to_history
+        session_id: str | None = None
+        saved = False
+        if should_save and result.english_text:
+            created = translation_repo.create_session(
+                db,
+                HistoryCreateRequest(
+                    title=title or safe_name,
+                    source_type=source_type,  # type: ignore[arg-type]
+                    detected_languages=result.language_metadata.detected_languages,
+                    original_english_text=result.english_text,
+                    audio_duration_seconds=result.audio_duration_seconds,
+                    processing_time_ms=result.processing_time_ms,
+                    model_name=result.model_name,
+                    model_device=result.model_device,
+                    processing_status=result.status,
+                    segments=segments_schema,
+                ),
+            )
+            session_id = created.id
+            saved = True
+
+        return TranslationResponse(
+            session_id=session_id,
+            english_text=result.english_text,
+            output_language="en",
+            segments=segments_schema,
+            language_metadata=LanguageMetadataSchema(
+                primary_language=result.language_metadata.primary_language,
+                primary_language_name=result.language_metadata.primary_language_name,
+                detected_languages=result.language_metadata.detected_languages,
+                is_mixed_language=result.language_metadata.is_mixed_language,
+                confidence=result.language_metadata.confidence,
+                low_confidence=result.language_metadata.low_confidence,
+            ),
+            audio_duration_seconds=result.audio_duration_seconds,
+            processing_time_ms=result.processing_time_ms,
+            model_name=result.model_name,
+            model_device=result.model_device,
+            word_count=result.word_count,
+            character_count=result.character_count,
+            status=result.status,
+            saved_to_history=saved,
+        )
+    finally:
+        cleanup_temp_files([temp_path])
+
+
+@router.post("/translate", response_model=TranslationResponse)
+async def translate_recorded_audio(
+    file: UploadFile = File(...),
+    language_override: str | None = Form(default=None),
+    save_to_history: bool | None = Form(default=None),
+    title: str | None = Form(default=None),
+    db: Session = Depends(get_db),
+) -> TranslationResponse:
+    return await _handle_audio_translation(
+        file=file,
+        source_type="microphone",
+        language_override=language_override,
+        save_to_history=save_to_history,
+        title=title,
+        db=db,
+    )
+
+
+@router.post("/upload", response_model=TranslationResponse)
+async def translate_uploaded_audio(
+    file: UploadFile = File(...),
+    language_override: str | None = Form(default=None),
+    save_to_history: bool | None = Form(default=None),
+    title: str | None = Form(default=None),
+    db: Session = Depends(get_db),
+) -> TranslationResponse:
+    return await _handle_audio_translation(
+        file=file,
+        source_type="upload",
+        language_override=language_override,
+        save_to_history=save_to_history,
+        title=title,
+        db=db,
+    )

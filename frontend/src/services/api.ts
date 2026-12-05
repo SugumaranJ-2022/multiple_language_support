@@ -1,0 +1,159 @@
+import axios from 'axios';
+import type {
+  AppSettings,
+  ExportScope,
+  HistoryListResponse,
+  HistorySession,
+  LanguageInfo,
+  ModelCatalogItem,
+  ModelStatus,
+  TranslationResponse,
+  WhisperModelId,
+} from '../types';
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 300000, // 5 min for large audio uploads on CPU
+});
+
+export async function fetchHealth() {
+  const { data } = await api.get('/health');
+  return data;
+}
+
+export async function fetchLanguages(): Promise<{
+  auto_detect_enabled_by_default: boolean;
+  output_language: string;
+  languages: LanguageInfo[];
+}> {
+  const { data } = await api.get('/languages');
+  return data;
+}
+
+export async function fetchModels(): Promise<{
+  models: ModelCatalogItem[];
+  current_model: string;
+  cuda_available: boolean;
+  cached_models: string[];
+}> {
+  const { data } = await api.get('/models');
+  return data;
+}
+
+export async function fetchModelStatus(): Promise<ModelStatus> {
+  const { data } = await api.get('/model/status');
+  return data;
+}
+
+export async function loadModel(
+  model_name: WhisperModelId,
+  preferred_device?: 'auto' | 'cpu' | 'cuda'
+): Promise<ModelStatus> {
+  const { data } = await api.post('/model/load', { model_name, preferred_device });
+  return data;
+}
+
+export async function translateRecordedBlob(
+  blob: Blob,
+  filename = 'recording.webm',
+  options?: { language_override?: string; save_to_history?: boolean; title?: string }
+): Promise<TranslationResponse> {
+  const form = new FormData();
+  form.append('file', blob, filename);
+  if (options?.language_override) form.append('language_override', options.language_override);
+  if (options?.save_to_history !== undefined) {
+    form.append('save_to_history', String(options.save_to_history));
+  }
+  if (options?.title) form.append('title', options.title);
+  const { data } = await api.post('/translate', form);
+  return data;
+}
+
+export async function uploadAndTranslateAudio(
+  file: File,
+  options?: { language_override?: string; save_to_history?: boolean; title?: string },
+  onUploadProgress?: (pct: number) => void,
+  signal?: AbortSignal
+): Promise<TranslationResponse> {
+  const form = new FormData();
+  form.append('file', file);
+  if (options?.language_override) form.append('language_override', options.language_override);
+  if (options?.save_to_history !== undefined) {
+    form.append('save_to_history', String(options.save_to_history));
+  }
+  if (options?.title) form.append('title', options.title);
+
+  const { data } = await api.post('/upload', form, {
+    signal,
+    onUploadProgress: (evt) => {
+      if (evt.total && onUploadProgress) {
+        onUploadProgress(Math.round((evt.loaded * 100) / evt.total));
+      }
+    },
+  });
+  return data;
+}
+
+export async function fetchHistory(params?: {
+  search?: string;
+  language?: string;
+  model?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<HistoryListResponse> {
+  const { data } = await api.get('/history', { params });
+  return data;
+}
+
+export async function saveHistorySession(payload: {
+  title: string;
+  source_type: 'microphone' | 'upload';
+  detected_languages: string[];
+  original_source_text?: string;
+  edited_source_text?: string | null;
+  original_english_text: string;
+  edited_english_text?: string | null;
+  audio_duration_seconds: number;
+  processing_time_ms: number;
+  model_name: string;
+  model_device: string;
+  processing_status?: string;
+  segments?: unknown[];
+}): Promise<HistorySession> {
+  const { data } = await api.post('/history', payload);
+  return data;
+}
+
+export async function updateHistorySession(
+  id: string,
+  payload: { title?: string; edited_source_text?: string; edited_english_text?: string }
+): Promise<HistorySession> {
+  const { data } = await api.patch(`/history/${id}`, payload);
+  return data;
+}
+
+export async function deleteHistorySession(id: string): Promise<void> {
+  await api.delete(`/history/${id}`);
+}
+
+export async function clearAllHistory(): Promise<void> {
+  await api.delete('/history', { params: { confirm: true } });
+}
+
+export function getExportUrl(
+  sessionId: string,
+  format: 'txt' | 'json' | 'srt' | 'vtt' | 'pdf' | 'docx',
+  scope: ExportScope = 'english'
+): string {
+  return `/api/export/${sessionId}?format=${format}&scope=${scope}`;
+}
+
+export async function fetchSettings(): Promise<AppSettings> {
+  const { data } = await api.get('/settings');
+  return data;
+}
+
+export async function updateSettings(payload: AppSettings): Promise<AppSettings> {
+  const { data } = await api.put('/settings', payload);
+  return data;
+}
