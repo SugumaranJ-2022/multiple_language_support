@@ -179,6 +179,7 @@ async def websocket_translate(websocket: WebSocket) -> None:
                 session.cleanup()
                 session = StreamingSession(
                     language_override=data.get("language_override"),
+                    target_language=str(data.get("target_language") or "en"),
                     grammar_correction=bool(data.get("grammar_correction", settings.ENABLE_GRAMMAR_CORRECTION)),
                     vad_enabled=bool(data.get("vad_enabled", settings.VAD_ENABLED)),
                     vad_threshold=float(data.get("vad_threshold", settings.VAD_THRESHOLD)),

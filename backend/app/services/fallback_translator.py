@@ -221,26 +221,50 @@ class FallbackTranslator:
             self._model.eval()
             logger.info("Local NLLB-200 fallback model ready.")
 
-    def translate_to_english(self, text: str, source_lang_code: str = "auto") -> FallbackTranslationResult:
-        """Translate Indic source-script text to English locally using NLLB-200."""
+    def translate_text(
+        self,
+        text: str,
+        source_lang_code: str = "auto",
+        target_lang_code: str = "en",
+    ) -> FallbackTranslationResult:
+        """Translate text between any supported pair (en, ta, te, ml, kn, hi) locally."""
         stripped = (text or "").strip()
         if not stripped:
             return FallbackTranslationResult(False, None, None, "Empty source text.")
 
-        resolved_code = infer_lang_code_from_script(stripped, hint=source_lang_code)
-        if resolved_code == "en":
-            return FallbackTranslationResult(True, stripped, INDICTRANS2_LANG_CODES["en"], None)
+        tgt_code = target_lang_code.split("-")[0].lower()
+        if tgt_code not in INDICTRANS2_LANG_CODES:
+            return FallbackTranslationResult(False, None, None, f"Unsupported target language: {target_lang_code}")
 
-        nllb_src = INDICTRANS2_LANG_CODES.get(resolved_code)
-        if not nllb_src:
-            return FallbackTranslationResult(False, None, None, f"Unsupported source language: {resolved_code}")
+        src_hint = source_lang_code.split("-")[0].lower() if source_lang_code != "auto" else "auto"
+        if src_hint in INDICTRANS2_LANG_CODES:
+            # If Latin text is explicitly marked English, or Indic script matches, use it;
+            # otherwise infer from Unicode script.
+            if src_hint == "en" and not any(
+                rx.search(stripped) for rx in (TAMIL_RE, TELUGU_RE, KANNADA_RE, MALAYALAM_RE, DEVANAGARI_RE)
+            ):
+                resolved_src = "en"
+            else:
+                resolved_src = infer_lang_code_from_script(stripped, hint=src_hint)
+        else:
+            resolved_src = (
+                "en"
+                if not any(rx.search(stripped) for rx in (TAMIL_RE, TELUGU_RE, KANNADA_RE, MALAYALAM_RE, DEVANAGARI_RE))
+                else infer_lang_code_from_script(stripped, hint="ta")
+            )
+
+        nllb_src = INDICTRANS2_LANG_CODES[resolved_src]
+        nllb_tgt = INDICTRANS2_LANG_CODES[tgt_code]
+
+        if resolved_src == tgt_code:
+            return FallbackTranslationResult(True, stripped, nllb_src, None)
 
         if not self.is_available():
             return FallbackTranslationResult(
                 available=False,
                 translated_text=None,
                 source_language_id=nllb_src,
-                reason="Optional fallback dependencies (torch/transformers/sentencepiece) are not installed.",
+                reason="Optional translation dependencies (torch/transformers/sentencepiece) are not installed.",
             )
 
         try:
@@ -250,8 +274,9 @@ class FallbackTranslator:
             if not sentences:
                 sentences = [stripped]
 
-            if self._ensure_indictrans2_loaded():
-                translated = self._translate_with_indictrans2(sentences, resolved_code)
+            # Use IndicTrans2 Indic->EN when target is English and IndicTrans2 is cached
+            if tgt_code == "en" and resolved_src != "en" and self._ensure_indictrans2_loaded():
+                translated = self._translate_with_indictrans2(sentences, resolved_src)
                 if translated:
                     return FallbackTranslationResult(
                         available=True,
@@ -259,24 +284,29 @@ class FallbackTranslator:
                         source_language_id=nllb_src,
                     )
 
+            # For EN->Indic and Indic<->Indic (and fallback), use local NLLB-200 directly (all 30 pairs)
             self._ensure_loaded()
             assert self._tokenizer is not None and self._model is not None
 
-            eng_token_id = self._tokenizer.convert_tokens_to_ids("eng_Latn")
+            tgt_token_id = self._tokenizer.convert_tokens_to_ids(nllb_tgt)
             if len(sentences) == 1:
                 self._tokenizer.src_lang = nllb_src
                 inputs = self._tokenizer(sentences[0], return_tensors="pt", truncation=True, max_length=512)
                 with torch.no_grad():
                     generated_tokens = self._model.generate(
                         **inputs,
-                        forced_bos_token_id=eng_token_id,
+                        forced_bos_token_id=tgt_token_id,
                         max_new_tokens=256,
                         num_beams=settings.NLLB_BEAM_SIZE,
                     )
                 translated = self._tokenizer.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip()
             else:
-                # Batch sentences by inferred script so multi-sentence Indic input never drops trailing sentences
-                sent_langs = [infer_lang_code_from_script(s, hint=resolved_code) for s in sentences]
+                sent_langs = [
+                    "en"
+                    if not any(rx.search(s) for rx in (TAMIL_RE, TELUGU_RE, KANNADA_RE, MALAYALAM_RE, DEVANAGARI_RE))
+                    else infer_lang_code_from_script(s, hint=resolved_src)
+                    for s in sentences
+                ]
                 if len(set(sent_langs)) == 1:
                     self._tokenizer.src_lang = INDICTRANS2_LANG_CODES.get(sent_langs[0], nllb_src)
                     inputs = self._tokenizer(
@@ -285,7 +315,7 @@ class FallbackTranslator:
                     with torch.no_grad():
                         generated_tokens = self._model.generate(
                             **inputs,
-                            forced_bos_token_id=eng_token_id,
+                            forced_bos_token_id=tgt_token_id,
                             max_new_tokens=256,
                             num_beams=settings.NLLB_BEAM_SIZE,
                         )
@@ -294,12 +324,15 @@ class FallbackTranslator:
                 else:
                     parts: list[str] = []
                     for s, sl in zip(sentences, sent_langs):
+                        if sl == tgt_code:
+                            parts.append(s)
+                            continue
                         self._tokenizer.src_lang = INDICTRANS2_LANG_CODES.get(sl, nllb_src)
                         inputs = self._tokenizer(s, return_tensors="pt", truncation=True, max_length=512)
                         with torch.no_grad():
                             generated_tokens = self._model.generate(
                                 **inputs,
-                                forced_bos_token_id=eng_token_id,
+                                forced_bos_token_id=tgt_token_id,
                                 max_new_tokens=256,
                                 num_beams=settings.NLLB_BEAM_SIZE,
                             )
@@ -312,13 +345,17 @@ class FallbackTranslator:
                 source_language_id=nllb_src,
             )
         except Exception as exc:
-            logger.warning(f"Fallback translation failed: {exc}")
+            logger.warning(f"Translation ({resolved_src}->{tgt_code}) failed: {exc}")
             return FallbackTranslationResult(
                 available=False,
                 translated_text=None,
                 source_language_id=nllb_src,
                 reason=str(exc),
             )
+
+    def translate_to_english(self, text: str, source_lang_code: str = "auto") -> FallbackTranslationResult:
+        """Translate Indic source-script text to English locally using IndicTrans2 or NLLB-200."""
+        return self.translate_text(text=text, source_lang_code=source_lang_code, target_lang_code="en")
 
 
 fallback_translator = FallbackTranslator()

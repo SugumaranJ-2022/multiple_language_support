@@ -24,8 +24,11 @@ from app.schemas.api_schemas import (
     TranslationResponse,
 )
 from app.services.audio_processor import AudioProcessingError, decode_audio_file
+from app.services.conversation_memory import ConversationTurn, conversation_memory
 from app.services.fallback_translator import fallback_translator, infer_lang_code_from_script
+from app.services.quality_validator import validate_translation_quality
 from app.services.speech_engine import speech_engine
+from app.services.text_processor import normalize_english_text
 
 router = APIRouter(prefix="/api", tags=["translation"])
 
@@ -192,26 +195,75 @@ async def translate_uploaded_audio(
 
 @router.post("/translate/text", response_model=TextTranslationResponse)
 async def translate_live_text(payload: TextTranslationRequest) -> TextTranslationResponse:
-    """Translate interim or finalized transcript text to English using local IndicTrans2 / NLLB-200."""
+    """Translate interim or finalized transcript text across all 30 directed pairs locally."""
+    import asyncio
+
     t0 = time.perf_counter()
     raw_lang = (payload.source_language or "auto").strip().lower()
     base_lang = raw_lang.split("-")[0] if raw_lang != "auto" else "auto"
-    resolved_lang = base_lang if base_lang in {"en", "ta", "te", "kn", "ml", "hi"} else infer_lang_code_from_script(
-        payload.text
-    )
 
-    english_text, val_status = await speech_engine.translate_text_or_audio(
-        original_text=payload.text,
-        detected_lang=resolved_lang,
-        samples=None,
-        grammar_correction=payload.grammar_correction,
-        enable_fallback=True,
+    if base_lang in {"en", "ta", "te", "kn", "ml", "hi"}:
+        resolved_lang = base_lang
+    else:
+        hint = (
+            conversation_memory.infer_recent_language_for_speaker(payload.session_id, payload.speaker)
+            if payload.session_id
+            else None
+        )
+        resolved_lang = infer_lang_code_from_script(payload.text, hint=hint)
+
+    target_lang = payload.target_language
+    if target_lang == "en":
+        translated_text, val_status = await speech_engine.translate_text_or_audio(
+            original_text=payload.text,
+            detected_lang=resolved_lang,
+            samples=None,
+            grammar_correction=payload.grammar_correction,
+            enable_fallback=True,
+        )
+    else:
+        fb = await asyncio.to_thread(
+            fallback_translator.translate_text,
+            payload.text,
+            resolved_lang,
+            target_lang,
+        )
+        translated_text = (fb.translated_text or "").strip() if fb.available else ""
+        if not translated_text:
+            translated_text = "Unable to reliably translate this speech segment."
+            val_status = "uncertain"
+        else:
+            val_status = "valid"
+            if resolved_lang == "en" and target_lang == "en":
+                translated_text = normalize_english_text(translated_text, grammar_correction=payload.grammar_correction)
+
+    q_report = validate_translation_quality(
+        source_text=payload.text,
+        translated_text=translated_text,
+        source_lang=resolved_lang,
+        target_lang=target_lang,
     )
+    if val_status == "valid" and not q_report.is_acceptable:
+        val_status = q_report.status
+
+    if payload.is_final and payload.session_id and val_status != "uncertain":
+        conversation_memory.add_turn(
+            payload.session_id,
+            ConversationTurn(
+                utterance_id=payload.utterance_id or f"utt-{int(t0 * 1000)}",
+                speaker=payload.speaker,
+                source_lang=resolved_lang,
+                target_lang=target_lang,
+                original_text=payload.text.strip(),
+                translated_text=translated_text,
+            ),
+        )
+
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
-    if resolved_lang == "en" and val_status == "valid":
-        engine_name = "english-passthrough"
-    elif fallback_translator._it2_model is not None:
+    if resolved_lang == target_lang and val_status == "valid":
+        engine_name = "same-language-passthrough"
+    elif target_lang == "en" and fallback_translator._it2_model is not None and resolved_lang != "en":
         engine_name = "indictrans2"
     elif fallback_translator._model is not None:
         engine_name = "nllb-200"
@@ -220,12 +272,24 @@ async def translate_live_text(payload: TextTranslationRequest) -> TextTranslatio
 
     return TextTranslationResponse(
         original_text=payload.text.strip(),
-        english_text=english_text,
+        english_text=translated_text,
+        translated_text=translated_text,
         detected_language=resolved_lang,
-        target_language=payload.target_language,
+        target_language=target_lang,
         validation_status=val_status,
+        confidence_label=q_report.confidence_label,
+        quality_issues=q_report.issues,
         is_final=payload.is_final,
         processing_time_ms=elapsed_ms,
         translator_engine=engine_name,
         request_seq=payload.request_seq,
+        utterance_id=payload.utterance_id,
+        speaker=payload.speaker,
     )
+
+
+@router.post("/conversation/reset")
+async def reset_conversation_memory(session_id: str) -> dict:
+    """Clear bounded conversation memory for a session."""
+    conversation_memory.reset_session(session_id)
+    return {"status": "reset", "session_id": session_id}

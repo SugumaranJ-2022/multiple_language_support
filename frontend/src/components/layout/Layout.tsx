@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
-  LayoutDashboard,
   Mic,
+  Users,
   History,
   Settings,
-  HelpCircle,
   Menu,
   X,
   Sun,
@@ -16,11 +15,10 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/live', label: 'Live Translator', icon: Mic },
+  { to: '/conversation', label: 'Conversation Mode', icon: Users },
   { to: '/history', label: 'History', icon: History },
   { to: '/settings', label: 'Settings', icon: Settings },
-  { to: '/about', label: 'About & Help', icon: HelpCircle },
 ];
 
 export function Layout() {

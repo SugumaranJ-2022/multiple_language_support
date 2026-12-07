@@ -16,6 +16,24 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export type DisplayMode = 'both' | 'transcription' | 'translation';
 export type ExportScope = 'english' | 'source' | 'both';
 export type RecognitionMode = 'offline' | 'online_browser';
+export type ConversationLang = 'en' | 'ta' | 'te' | 'ml' | 'kn' | 'hi';
+export type SpeakerRole = 'A' | 'B' | 'auto';
+export type PerformanceProfile = 'fast' | 'balanced' | 'accuracy';
+
+export interface ConversationTurnItem {
+  utterance_id: string;
+  speaker: 'A' | 'B';
+  source_lang: string;
+  target_lang: ConversationLang;
+  original_text: string;
+  translated_text: string;
+  is_final: boolean;
+  confidence_label: 'high' | 'medium' | 'low';
+  quality_issues?: string[];
+  processing_time_ms?: number;
+  translator_engine?: string;
+  timestamp: string;
+}
 
 export interface LatencyMetrics {
   firstInterimMs: number | null;
@@ -27,13 +45,18 @@ export interface LatencyMetrics {
 export interface TextTranslationResponse {
   original_text: string;
   english_text: string;
+  translated_text: string;
   detected_language: string;
-  target_language: 'en';
+  target_language: ConversationLang;
   validation_status: string;
+  confidence_label: 'high' | 'medium' | 'low';
+  quality_issues: string[];
   is_final: boolean;
   processing_time_ms: number;
   translator_engine: string;
   request_seq: number | null;
+  utterance_id?: string | null;
+  speaker?: string;
 }
 
 export interface LanguageInfo {

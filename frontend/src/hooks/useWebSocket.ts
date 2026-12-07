@@ -21,6 +21,7 @@ export interface WsTranslationState {
 
 export interface StreamStartConfig {
   language_override?: string;
+  target_language?: string;
   grammar_correction?: boolean;
   vad_enabled?: boolean;
   vad_threshold?: number;
@@ -135,6 +136,7 @@ export function useWebSocketTranslation() {
             JSON.stringify({
               type: 'start_session',
               language_override: config?.language_override === 'auto' ? null : config?.language_override,
+              target_language: config?.target_language || 'en',
               grammar_correction: config?.grammar_correction ?? false,
               vad_enabled: config?.vad_enabled ?? true,
               vad_threshold: config?.vad_threshold ?? 0.30,

@@ -3,9 +3,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../App';
 
 describe('LinguaVoice AI Frontend', () => {
-  it('renders the Dual-Panel Dashboard and switches display modes', () => {
+  it('renders the Dual-Panel Live Translator and switches display modes', () => {
     render(<App />);
-    expect(screen.getByText(/LinguaVoice AI Dashboard/i)).toBeInTheDocument();
+    expect(screen.getByText(/LinguaVoice AI Live Translator/i)).toBeInTheDocument();
     expect(screen.getByText(/Auto-Detect: Enabled/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Start Recording/i })).toBeInTheDocument();
 
@@ -61,5 +61,15 @@ describe('LinguaVoice AI Frontend', () => {
     expect(screen.getByLabelText(/Online Source Language/i)).toBeInTheDocument();
 
     delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+  });
+
+  it('navigates to Two-Person Conversation Mode and renders bidirectional controls', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: /Conversation Mode/i }));
+    expect(screen.getByRole('heading', { name: /Two-Person Conversation Mode/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Person A Language/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Person B Language/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Performance Profile/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reset Conversation/i })).toBeInTheDocument();
   });
 });

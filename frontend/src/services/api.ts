@@ -153,15 +153,22 @@ export async function translateLiveText(
   payload: {
     text: string;
     source_language: string;
-    target_language?: 'en';
+    target_language?: string;
     is_final?: boolean;
     grammar_correction?: boolean;
     request_seq?: number;
+    session_id?: string;
+    utterance_id?: string;
+    speaker?: 'A' | 'B' | 'auto';
   },
   signal?: AbortSignal
 ): Promise<TextTranslationResponse> {
   const { data } = await api.post('/translate/text', payload, { signal });
   return data;
+}
+
+export async function resetConversationSession(sessionId: string): Promise<void> {
+  await api.post('/conversation/reset', null, { params: { session_id: sessionId } });
 }
 
 export async function fetchSettings(): Promise<AppSettings> {

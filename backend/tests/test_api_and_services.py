@@ -288,7 +288,7 @@ def test_text_translation_endpoint(client):
     assert data_en["english_text"] == "Hello everyone, this is a live test."
     assert data_en["detected_language"] == "en"
     assert data_en["request_seq"] == 7
-    assert data_en["translator_engine"] == "english-passthrough"
+    assert data_en["translator_engine"] == "same-language-passthrough"
 
     r_ta = client.post(
         "/api/translate/text",
@@ -300,4 +300,54 @@ def test_text_translation_endpoint(client):
     assert data_ta["request_seq"] == 8
     assert len(data_ta["english_text"]) > 0
     assert data_ta["processing_time_ms"] >= 0.0
+
+    # Bidirectional EN -> HI and conversation reset
+    r_hi = client.post(
+        "/api/translate/text",
+        json={
+            "text": "I will meet you at 5 PM tomorrow.",
+            "source_language": "en",
+            "target_language": "hi",
+            "session_id": "test-conv-1",
+            "speaker": "A",
+            "is_final": True,
+        },
+    )
+    assert r_hi.status_code == 200
+    d_hi = r_hi.json()
+    assert d_hi["target_language"] == "hi"
+    assert d_hi["confidence_label"] in ("high", "medium", "low")
+    assert len(d_hi["translated_text"]) > 0
+
+    r_reset = client.post("/api/conversation/reset", params={"session_id": "test-conv-1"})
+    assert r_reset.status_code == 200
+    assert r_reset.json()["status"] == "reset"
+
+
+def test_quality_validator_and_conversation_memory():
+    from app.services.conversation_memory import ConversationTurn, conversation_memory
+    from app.services.quality_validator import validate_translation_quality
+
+    ok = validate_translation_quality("I need 2 tickets.", "எனக்கு 2 டிக்கெட்டுகள் வேண்டும்.", "en", "ta")
+    assert ok.is_acceptable
+    assert ok.confidence_label == "high"
+
+    bad_script = validate_translation_quality("Hello", "Hello", "en", "ta")
+    assert not bad_script.is_acceptable
+    assert bad_script.status == "script_mismatch"
+
+    conversation_memory.add_turn(
+        "mem-1",
+        ConversationTurn(
+            utterance_id="u1",
+            speaker="A",
+            source_lang="ta",
+            target_lang="en",
+            original_text="வணக்கம்",
+            translated_text="Hello",
+        ),
+    )
+    assert conversation_memory.infer_recent_language_for_speaker("mem-1", "A") == "ta"
+    conversation_memory.reset_session("mem-1")
+    assert conversation_memory.get_recent_turns("mem-1") == []
 

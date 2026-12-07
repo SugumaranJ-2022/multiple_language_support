@@ -12,9 +12,11 @@ import numpy as np
 from app.core.config import settings
 from app.core.security import cleanup_temp_files, create_safe_temp_file
 from app.services.audio_processor import decode_pcm16_bytes
+from app.services.fallback_translator import fallback_translator
 from app.services.model_manager import model_manager
+from app.services.quality_validator import validate_translation_quality
 from app.services.speech_engine import speech_engine
-from app.services.text_processor import deduplicate_overlap
+from app.services.text_processor import deduplicate_overlap, normalize_english_text
 
 MAGIC_HEADER = 0x4C56  # 'LV'
 MAX_RAM_UNPROCESSED_BYTES = 16000 * 2 * 120  # 2 minutes in RAM (~3.84 MB); overflow spools to disk
@@ -134,6 +136,7 @@ class StreamingSession:
 
     # Config
     language_override: str | None = None
+    target_language: str = "en"
     grammar_correction: bool = settings.ENABLE_GRAMMAR_CORRECTION
     vad_enabled: bool = settings.VAD_ENABLED
     vad_threshold: float = settings.VAD_THRESHOLD
@@ -438,15 +441,36 @@ class StreamingSession:
         return events
 
     async def process_translation_job(self, job: TranslationJob) -> dict | None:
-        """Stage 2: Translate a transcribed segment into English using local NLLB-200 or Whisper fallback."""
+        """Stage 2: Translate a transcribed segment into target_language using IndicTrans2 / NLLB-200."""
         start_t = time.perf_counter()
-        english_text, val_status = await speech_engine.translate_text_or_audio(
-            original_text=job.original_text,
-            detected_lang=job.detected_language,
-            samples=job.samples,
-            grammar_correction=self.grammar_correction,
-            enable_fallback=self.enable_fallback,
-        )
+        tgt = (self.target_language or "en").split("-")[0].lower()
+        if tgt == "en":
+            english_text, val_status = await speech_engine.translate_text_or_audio(
+                original_text=job.original_text,
+                detected_lang=job.detected_language,
+                samples=job.samples,
+                grammar_correction=self.grammar_correction,
+                enable_fallback=self.enable_fallback,
+            )
+        else:
+            fb = await asyncio.to_thread(
+                fallback_translator.translate_text,
+                job.original_text,
+                job.detected_language,
+                tgt,
+            )
+            english_text = (fb.translated_text or "").strip() if fb.available else ""
+            if not english_text:
+                english_text = "Unable to reliably translate this speech segment."
+                val_status = "uncertain"
+            else:
+                val_status = "valid"
+                if tgt == "en":
+                    english_text = normalize_english_text(english_text, grammar_correction=self.grammar_correction)
+            q_rep = validate_translation_quality(job.original_text, english_text, job.detected_language, tgt)
+            if val_status == "valid" and not q_rep.is_acceptable:
+                val_status = q_rep.status
+
         proc_ms = round((time.perf_counter() - start_t) * 1000.0, 2)
 
         if not english_text:
@@ -476,7 +500,7 @@ class StreamingSession:
             "revision": job.revision,
             "detected_language": job.detected_language,
             "detected_languages": list(self.detected_languages),
-            "output_language": "en",
+            "output_language": self.target_language,
             "start_time": job.start_time,
             "end_time": job.end_time,
             "original_text": job.original_text,

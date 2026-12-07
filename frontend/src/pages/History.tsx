@@ -166,7 +166,7 @@ export function History() {
             <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-6 text-sm text-slate-500 text-center space-y-1">
               <p className="font-medium text-slate-700 dark:text-slate-300">No saved translation sessions found.</p>
               <p className="text-xs">
-                Click <strong>Save</strong> on the Dashboard after a translation, or enable automatic history saving in <strong>Settings</strong>.
+                Click <strong>Save</strong> on the Live Translator after a translation, or enable automatic history saving in <strong>Settings</strong>.
               </p>
             </div>
           ) : (

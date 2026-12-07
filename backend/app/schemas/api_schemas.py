@@ -69,25 +69,36 @@ class TranslationResponse(BaseModel):
     saved_to_history: bool = False
 
 
+SupportedConversationLang = Literal["en", "ta", "te", "ml", "kn", "hi"]
+
+
 class TextTranslationRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=10000)
     source_language: str = Field(default="auto", max_length=16)
-    target_language: Literal["en"] = "en"
+    target_language: SupportedConversationLang = "en"
     is_final: bool = True
     grammar_correction: bool = False
     request_seq: int | None = None
+    session_id: str | None = Field(default=None, max_length=128)
+    utterance_id: str | None = Field(default=None, max_length=128)
+    speaker: Literal["A", "B", "auto"] = "auto"
 
 
 class TextTranslationResponse(BaseModel):
     original_text: str
     english_text: str
+    translated_text: str
     detected_language: str
-    target_language: Literal["en"] = "en"
+    target_language: SupportedConversationLang = "en"
     validation_status: str
+    confidence_label: Literal["high", "medium", "low"] = "high"
+    quality_issues: list[str] = []
     is_final: bool
     processing_time_ms: float
     translator_engine: str
     request_seq: int | None = None
+    utterance_id: str | None = None
+    speaker: str = "auto"
 
 
 class HistoryCreateRequest(BaseModel):

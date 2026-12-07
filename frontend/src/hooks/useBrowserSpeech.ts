@@ -85,9 +85,11 @@ export interface BrowserSpeechState {
 
 export function useBrowserSpeech(options?: {
   sourceLanguage?: string;
+  targetLanguage?: string;
   grammarCorrection?: boolean;
 }) {
   const sourceLanguage = options?.sourceLanguage || 'ta-IN';
+  const targetLanguage = options?.targetLanguage || 'en';
   const grammarCorrection = options?.grammarCorrection ?? false;
   const isSupported = getSpeechRecognitionCtor() !== null;
 
@@ -146,7 +148,7 @@ export function useBrowserSpeech(options?: {
           const res = await translateLiveText({
             text: item.text,
             source_language: shortLang,
-            target_language: 'en',
+            target_language: targetLanguage,
             is_final: true,
             grammar_correction: grammarCorrection,
           });
@@ -194,7 +196,7 @@ export function useBrowserSpeech(options?: {
       const resolvers = pendingDrainResolversRef.current.splice(0);
       resolvers.forEach((r) => r());
     }
-  }, [grammarCorrection, shortLang]);
+  }, [grammarCorrection, shortLang, targetLanguage]);
 
   const scheduleInterimTranslation = useCallback(
     (interimText: string) => {
@@ -223,7 +225,7 @@ export function useBrowserSpeech(options?: {
             {
               text: cleaned,
               source_language: shortLang,
-              target_language: 'en',
+              target_language: targetLanguage,
               is_final: false,
               grammar_correction: grammarCorrection,
               request_seq: seq,
@@ -246,7 +248,7 @@ export function useBrowserSpeech(options?: {
         }
       }, 350);
     },
-    [grammarCorrection, shortLang]
+    [grammarCorrection, shortLang, targetLanguage]
   );
 
   const startRecognition = useCallback((): boolean => {
