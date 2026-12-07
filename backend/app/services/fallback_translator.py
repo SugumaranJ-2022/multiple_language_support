@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import re
+import sys
 import threading
+import types
 from dataclasses import dataclass
+from pathlib import Path
 
 from app.core.config import settings
 from app.core.logging import logger
@@ -11,14 +14,17 @@ INDICTRANS2_LANG_CODES = {
     "en": "eng_Latn",
     "ta": "tam_Taml",
     "te": "tel_Telu",
+    "kn": "kan_Knda",
     "ml": "mal_Mlym",
     "hi": "hin_Deva",
 }
 
 TAMIL_RE = re.compile(r"[\u0B80-\u0BFF]")
 TELUGU_RE = re.compile(r"[\u0C00-\u0C7F]")
+KANNADA_RE = re.compile(r"[\u0C80-\u0CFF]")
 MALAYALAM_RE = re.compile(r"[\u0D00-\u0D7F]")
 DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?।])\s+")
 
 
 @dataclass
@@ -29,11 +35,28 @@ class FallbackTranslationResult:
     reason: str | None = None
 
 
+def has_native_indic_script(text: str, lang_code: str) -> bool:
+    """Return True when text contains Unicode characters matching the expected Indic script."""
+    if lang_code == "ta":
+        return bool(TAMIL_RE.search(text))
+    if lang_code == "te":
+        return bool(TELUGU_RE.search(text))
+    if lang_code == "kn":
+        return bool(KANNADA_RE.search(text))
+    if lang_code == "ml":
+        return bool(MALAYALAM_RE.search(text))
+    if lang_code == "hi":
+        return bool(DEVANAGARI_RE.search(text))
+    return False
+
+
 def infer_lang_code_from_script(text: str, hint: str | None = None) -> str:
     if TAMIL_RE.search(text):
         return "ta"
     if TELUGU_RE.search(text):
         return "te"
+    if KANNADA_RE.search(text):
+        return "kn"
     if MALAYALAM_RE.search(text):
         return "ml"
     if DEVANAGARI_RE.search(text):
@@ -44,14 +67,19 @@ def infer_lang_code_from_script(text: str, hint: str | None = None) -> str:
 
 
 class FallbackTranslator:
-    """Lazy-loaded local NLLB-200 secondary translation engine for Indic-to-English fallback."""
+    """Lazy-loaded local IndicTrans2 (primary) + NLLB-200 (fallback) Indic-to-English translator."""
 
     MODEL_ID = "facebook/nllb-200-distilled-600M"
+    INDICTRANS2_MODEL_ID = "ai4bharat/indictrans2-indic-en-dist-200M"
 
     def __init__(self) -> None:
         self._available: bool | None = None
         self._model = None
         self._tokenizer = None
+        self._it2_model = None
+        self._it2_tokenizer = None
+        self._it2_normalizer_factory = None
+        self._it2_failed: bool = False
         self._lock = threading.Lock()
 
     def is_available(self) -> bool:
@@ -64,6 +92,111 @@ class FallbackTranslator:
             except ImportError:
                 self._available = False
         return self._available
+
+    def _resolve_indictrans2_path(self) -> Path | None:
+        base = settings.model_cache_path / "indictrans2" / "models--ai4bharat--indictrans2-indic-en-dist-200M" / "snapshots"
+        if not base.exists():
+            return None
+        snaps = [p for p in base.iterdir() if p.is_dir()]
+        return snaps[0] if snaps else None
+
+    def _ensure_indictrans2_loaded(self) -> bool:
+        if self._it2_model is not None and self._it2_tokenizer is not None:
+            return True
+        if self._it2_failed:
+            return False
+        snap_dir = self._resolve_indictrans2_path()
+        if snap_dir is None:
+            self._it2_failed = True
+            return False
+        with self._lock:
+            if self._it2_model is not None and self._it2_tokenizer is not None:
+                return True
+            if self._it2_failed:
+                return False
+            try:
+                from indicnlp.normalize.indic_normalize import IndicNormalizerFactory
+                from transformers import AutoConfig, AutoModelForSeq2SeqLM, AutoTokenizer, PreTrainedTokenizer
+                from transformers.dynamic_module_utils import get_class_from_dynamic_module
+
+                if "transformers.onnx" not in sys.modules:
+                    onnx_mod = types.ModuleType("transformers.onnx")
+                    onnx_mod.__path__ = []
+                    onnx_mod.OnnxConfig = object  # type: ignore[attr-defined]
+                    onnx_mod.OnnxSeq2SeqConfigWithPast = object  # type: ignore[attr-defined]
+                    onnx_utils = types.ModuleType("transformers.onnx.utils")
+                    onnx_utils.compute_effective_axis_dimension = lambda *a, **kw: 0  # type: ignore[attr-defined]
+                    sys.modules["transformers.onnx"] = onnx_mod
+                    sys.modules["transformers.onnx.utils"] = onnx_utils
+
+                if not getattr(PreTrainedTokenizer, "_it2_patched", False):
+                    orig_setattr = PreTrainedTokenizer.__setattr__
+
+                    def _safe_setattr(tok_self, name, value):
+                        if name in ("unk_token", "pad_token", "eos_token", "bos_token") and not hasattr(
+                            tok_self, "_special_tokens_map"
+                        ):
+                            object.__setattr__(tok_self, "_special_tokens_map", {})
+                        return orig_setattr(tok_self, name, value)
+
+                    PreTrainedTokenizer.__setattr__ = _safe_setattr  # type: ignore[method-assign]
+                    PreTrainedTokenizer._it2_patched = True  # type: ignore[attr-defined]
+
+                logger.info(f"Loading local IndicTrans2 model ({self.INDICTRANS2_MODEL_ID})...")
+                model_path = str(snap_dir)
+                self._it2_tokenizer = AutoTokenizer.from_pretrained(
+                    model_path, trust_remote_code=True, local_files_only=True
+                )
+                cfg = AutoConfig.from_pretrained(model_path, trust_remote_code=True, local_files_only=True)
+                cls = get_class_from_dynamic_module(
+                    cfg.auto_map["AutoModelForSeq2SeqLM"], model_path, local_files_only=True
+                )
+                if not getattr(cls, "_it2_patched", False):
+                    cls._tie_or_clone_weights = lambda m_self, a, b: setattr(a, "weight", b.weight)
+                    orig_tie = cls.tie_weights
+                    cls.tie_weights = lambda m_self, *a, **kw: orig_tie(m_self)
+                    cls._it2_patched = True
+
+                self._it2_model = AutoModelForSeq2SeqLM.from_pretrained(
+                    model_path, trust_remote_code=True, local_files_only=True
+                )
+                self._it2_model.eval()
+                self._it2_normalizer_factory = IndicNormalizerFactory()
+                logger.info("Local IndicTrans2 model ready.")
+                return True
+            except Exception as exc:
+                logger.warning(f"IndicTrans2 load failed ({exc}); falling back to NLLB-200.")
+                self._it2_failed = True
+                return False
+
+    def _translate_with_indictrans2(self, sentences: list[str], default_lang: str) -> str:
+        import torch
+        from indicnlp.tokenize import indic_tokenize
+        from indicnlp.transliterate.unicode_transliterate import UnicodeIndicTransliterator
+
+        assert self._it2_tokenizer is not None and self._it2_model is not None and self._it2_normalizer_factory is not None
+        preproc: list[str] = []
+        for sent in sentences:
+            lang = infer_lang_code_from_script(sent, hint=default_lang)
+            tag = INDICTRANS2_LANG_CODES.get(lang, "tam_Taml")
+            normalizer = self._it2_normalizer_factory.get_normalizer(lang)
+            norm = normalizer.normalize(sent)
+            toks = " ".join(indic_tokenize.trivial_tokenize(norm, lang))
+            deva = toks if lang == "hi" else UnicodeIndicTransliterator.transliterate(toks, lang, "hi")
+            preproc.append(f"{tag} eng_Latn {deva}")
+
+        batch = self._it2_tokenizer(preproc, padding=True, truncation=True, max_length=256, return_tensors="pt")
+        with torch.no_grad():
+            gen = self._it2_model.generate(
+                **batch,
+                max_new_tokens=256,
+                num_beams=settings.NLLB_BEAM_SIZE,
+                use_cache=False,
+            )
+        decoded = self._it2_tokenizer.batch_decode(gen, skip_special_tokens=True)
+        joined = " ".join(part.strip() for part in decoded if part.strip()).strip()
+        # Fix occasional IndicTrans2 contraction doubling (e.g., "I'I'm" -> "I'm")
+        return re.sub(r"\b([A-Za-z]+)'\1'([A-Za-z]+)\b", r"\1'\2", joined)
 
     def _ensure_loaded(self) -> None:
         if self._model is not None and self._tokenizer is not None:
@@ -113,20 +246,66 @@ class FallbackTranslator:
         try:
             import torch
 
+            sentences = [s.strip() for s in SENTENCE_SPLIT_RE.split(stripped) if s.strip()]
+            if not sentences:
+                sentences = [stripped]
+
+            if self._ensure_indictrans2_loaded():
+                translated = self._translate_with_indictrans2(sentences, resolved_code)
+                if translated:
+                    return FallbackTranslationResult(
+                        available=True,
+                        translated_text=translated,
+                        source_language_id=nllb_src,
+                    )
+
             self._ensure_loaded()
             assert self._tokenizer is not None and self._model is not None
 
-            self._tokenizer.src_lang = nllb_src
-            inputs = self._tokenizer(stripped, return_tensors="pt", truncation=True, max_length=512)
             eng_token_id = self._tokenizer.convert_tokens_to_ids("eng_Latn")
-            with torch.no_grad():
-                generated_tokens = self._model.generate(
-                    **inputs,
-                    forced_bos_token_id=eng_token_id,
-                    max_new_tokens=256,
-                    num_beams=4,
-                )
-            translated = self._tokenizer.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip()
+            if len(sentences) == 1:
+                self._tokenizer.src_lang = nllb_src
+                inputs = self._tokenizer(sentences[0], return_tensors="pt", truncation=True, max_length=512)
+                with torch.no_grad():
+                    generated_tokens = self._model.generate(
+                        **inputs,
+                        forced_bos_token_id=eng_token_id,
+                        max_new_tokens=256,
+                        num_beams=settings.NLLB_BEAM_SIZE,
+                    )
+                translated = self._tokenizer.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip()
+            else:
+                # Batch sentences by inferred script so multi-sentence Indic input never drops trailing sentences
+                sent_langs = [infer_lang_code_from_script(s, hint=resolved_code) for s in sentences]
+                if len(set(sent_langs)) == 1:
+                    self._tokenizer.src_lang = INDICTRANS2_LANG_CODES.get(sent_langs[0], nllb_src)
+                    inputs = self._tokenizer(
+                        sentences, return_tensors="pt", padding=True, truncation=True, max_length=512
+                    )
+                    with torch.no_grad():
+                        generated_tokens = self._model.generate(
+                            **inputs,
+                            forced_bos_token_id=eng_token_id,
+                            max_new_tokens=256,
+                            num_beams=settings.NLLB_BEAM_SIZE,
+                        )
+                    decoded = self._tokenizer.batch_decode(generated_tokens, skip_special_tokens=True)
+                    translated = " ".join(part.strip() for part in decoded if part.strip()).strip()
+                else:
+                    parts: list[str] = []
+                    for s, sl in zip(sentences, sent_langs):
+                        self._tokenizer.src_lang = INDICTRANS2_LANG_CODES.get(sl, nllb_src)
+                        inputs = self._tokenizer(s, return_tensors="pt", truncation=True, max_length=512)
+                        with torch.no_grad():
+                            generated_tokens = self._model.generate(
+                                **inputs,
+                                forced_bos_token_id=eng_token_id,
+                                max_new_tokens=256,
+                                num_beams=settings.NLLB_BEAM_SIZE,
+                            )
+                        parts.append(self._tokenizer.batch_decode(generated_tokens, skip_special_tokens=True)[0].strip())
+                    translated = " ".join(p for p in parts if p).strip()
+
             return FallbackTranslationResult(
                 available=True,
                 translated_text=translated,

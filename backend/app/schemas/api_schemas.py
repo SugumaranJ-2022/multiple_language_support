@@ -69,6 +69,27 @@ class TranslationResponse(BaseModel):
     saved_to_history: bool = False
 
 
+class TextTranslationRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=10000)
+    source_language: str = Field(default="auto", max_length=16)
+    target_language: Literal["en"] = "en"
+    is_final: bool = True
+    grammar_correction: bool = False
+    request_seq: int | None = None
+
+
+class TextTranslationResponse(BaseModel):
+    original_text: str
+    english_text: str
+    detected_language: str
+    target_language: Literal["en"] = "en"
+    validation_status: str
+    is_final: bool
+    processing_time_ms: float
+    translator_engine: str
+    request_seq: int | None = None
+
+
 class HistoryCreateRequest(BaseModel):
     title: str = Field(default="Voice Translation Session", min_length=1, max_length=255)
     source_type: Literal["microphone", "upload"] = "microphone"

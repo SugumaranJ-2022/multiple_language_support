@@ -15,6 +15,26 @@ export type WhisperModelId = 'base' | 'small' | 'medium' | 'large-v3';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type DisplayMode = 'both' | 'transcription' | 'translation';
 export type ExportScope = 'english' | 'source' | 'both';
+export type RecognitionMode = 'offline' | 'online_browser';
+
+export interface LatencyMetrics {
+  firstInterimMs: number | null;
+  sttMs: number | null;
+  translationMs: number | null;
+  endToEndMs: number | null;
+}
+
+export interface TextTranslationResponse {
+  original_text: string;
+  english_text: string;
+  detected_language: string;
+  target_language: 'en';
+  validation_status: string;
+  is_final: boolean;
+  processing_time_ms: number;
+  translator_engine: string;
+  request_seq: number | null;
+}
 
 export interface LanguageInfo {
   code: string;

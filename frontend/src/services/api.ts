@@ -7,6 +7,7 @@ import type {
   LanguageInfo,
   ModelCatalogItem,
   ModelStatus,
+  TextTranslationResponse,
   TranslationResponse,
   WhisperModelId,
 } from '../types';
@@ -146,6 +147,21 @@ export function getExportUrl(
   scope: ExportScope = 'english'
 ): string {
   return `/api/export/${sessionId}?format=${format}&scope=${scope}`;
+}
+
+export async function translateLiveText(
+  payload: {
+    text: string;
+    source_language: string;
+    target_language?: 'en';
+    is_final?: boolean;
+    grammar_correction?: boolean;
+    request_seq?: number;
+  },
+  signal?: AbortSignal
+): Promise<TextTranslationResponse> {
+  const { data } = await api.post('/translate/text', payload, { signal });
+  return data;
 }
 
 export async function fetchSettings(): Promise<AppSettings> {

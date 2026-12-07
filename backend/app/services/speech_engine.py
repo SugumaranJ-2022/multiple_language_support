@@ -9,7 +9,7 @@ import numpy as np
 from app.core.config import SupportedWhisperModel, settings
 from app.core.logging import logger
 from app.services.english_validator import validate_english_output
-from app.services.fallback_translator import fallback_translator
+from app.services.fallback_translator import fallback_translator, has_native_indic_script
 from app.services.language_detector import LanguageMetadata, build_language_metadata
 from app.services.model_manager import model_manager
 from app.services.text_processor import count_words_and_chars, normalize_english_text
@@ -80,6 +80,8 @@ class SpeechEngine:
         vad_threshold: float | None = None,
         silence_duration_ms: int | None = None,
         model_name: SupportedWhisperModel | None = None,
+        beam_size: int | None = None,
+        initial_prompt: str | None = None,
     ) -> SourceTranscriptionResult:
         """Stage 1: Transcribe audio in its original spoken language (Tamil, Telugu, Malayalam, Hindi, English)."""
         if is_silent:
@@ -100,6 +102,7 @@ class SpeechEngine:
         use_silence_ms = settings.SILENCE_ENDPOINT_MS if silence_duration_ms is None else silence_duration_ms
         lang_param = None if not language_override or language_override == "auto" else language_override
 
+        use_beam = beam_size if beam_size is not None else settings.BEAM_SIZE
         async with model_manager.inference_semaphore:
             return await asyncio.to_thread(
                 self._run_source_transcribe_sync,
@@ -110,6 +113,8 @@ class SpeechEngine:
                 use_vad,
                 use_threshold,
                 use_silence_ms,
+                use_beam,
+                initial_prompt,
             )
 
     def _run_source_transcribe_sync(
@@ -121,6 +126,8 @@ class SpeechEngine:
         vad_enabled: bool,
         vad_threshold: float,
         silence_duration_ms: int,
+        beam_size: int,
+        initial_prompt: str | None = None,
     ) -> SourceTranscriptionResult:
         start_time = time.perf_counter()
         vad_params = (
@@ -139,10 +146,11 @@ class SpeechEngine:
             task="transcribe",
             language=lang_param,
             multilingual=True if lang_param is None else False,
-            word_timestamps=True,
+            word_timestamps=False,
             vad_filter=vad_enabled,
             vad_parameters=vad_params,
-            beam_size=settings.BEAM_SIZE,
+            beam_size=beam_size,
+            initial_prompt=initial_prompt,
             condition_on_previous_text=False,
             no_speech_threshold=0.80,
             log_prob_threshold=-1.2,
@@ -155,9 +163,10 @@ class SpeechEngine:
                 task="transcribe",
                 language=lang_param,
                 multilingual=True if lang_param is None else False,
-                word_timestamps=True,
+                word_timestamps=False,
                 vad_filter=False,
-                beam_size=settings.BEAM_SIZE,
+                beam_size=beam_size,
+                initial_prompt=initial_prompt,
                 condition_on_previous_text=False,
                 no_speech_threshold=0.75,
             )
@@ -176,11 +185,6 @@ class SpeechEngine:
                 continue
             seg_lang = global_lang
             seg_prob = global_prob
-            if lang_param is None:
-                det_lang, det_prob = self._detect_segment_language(model, samples, seg.start, seg.end)
-                if det_lang != "unknown":
-                    seg_lang = det_lang
-                    seg_prob = det_prob
 
             if seg_lang not in ("unknown", "uncertain") and seg_lang not in detected_codes:
                 detected_codes.append(seg_lang)
@@ -238,8 +242,26 @@ class SpeechEngine:
         if detected_lang == "en" and val_direct.is_valid_english:
             return normalize_english_text(val_direct.cleaned_text, grammar_correction=grammar_correction), "valid"
 
-        # When audio samples are available for a finalized chunk, Whisper task='translate' handles
-        # intra-sentence code-switching directly while english_validator catches any untranslated/Romanized output.
+        # Prefer non-blocking local NLLB-200 first when text is in a matching native Indic script
+        # (or for text-only partials) so Stage 2 does not contend for Whisper's inference semaphore.
+        nllb_attempted = False
+        if (
+            enable_fallback
+            and fallback_translator.is_available()
+            and (samples is None or has_native_indic_script(stripped, detected_lang))
+        ):
+            nllb_attempted = True
+            fb = await asyncio.to_thread(fallback_translator.translate_to_english, stripped, detected_lang)
+            if fb.available and fb.translated_text:
+                fb_val = validate_english_output(fb.translated_text)
+                if fb_val.is_valid_english:
+                    return (
+                        normalize_english_text(fb_val.cleaned_text, grammar_correction=grammar_correction),
+                        "valid",
+                    )
+
+        # Fallback to Whisper task='translate' when audio is available and NLLB was skipped
+        # (e.g., script mismatch such as Telugu/Malayalam transcribed in Devanagari) or failed.
         if samples is not None and len(samples) >= int(0.3 * settings.SAMPLE_RATE):
             model = await model_manager.ensure_loaded()
             async with model_manager.inference_semaphore:
@@ -251,8 +273,7 @@ class SpeechEngine:
                     "valid",
                 )
 
-        # Local NLLB-200 text translation (used for partial previews or when Whisper translate fails validation)
-        if enable_fallback and fallback_translator.is_available():
+        if not nllb_attempted and enable_fallback and fallback_translator.is_available():
             fb = await asyncio.to_thread(fallback_translator.translate_to_english, stripped, detected_lang)
             if fb.available and fb.translated_text:
                 fb_val = validate_english_output(fb.translated_text)
@@ -274,6 +295,7 @@ class SpeechEngine:
             task="translate",
             language=None,
             multilingual=True,
+            word_timestamps=False,
             vad_filter=False,
             beam_size=settings.BEAM_SIZE,
             condition_on_previous_text=False,
@@ -503,7 +525,8 @@ class SpeechEngine:
             language=None,
             multilingual=True,
             vad_filter=False,
-            beam_size=5,
+            beam_size=settings.BEAM_SIZE,
+            word_timestamps=False,
             condition_on_previous_text=False,
         )
         return " ".join((s.text or "").strip() for s in segs).strip()
@@ -523,7 +546,8 @@ class SpeechEngine:
             language=None,
             multilingual=True,
             vad_filter=False,
-            beam_size=5,
+            beam_size=settings.BEAM_SIZE,
+            word_timestamps=False,
             condition_on_previous_text=False,
         )
         text = " ".join((s.text or "").strip() for s in segs).strip()

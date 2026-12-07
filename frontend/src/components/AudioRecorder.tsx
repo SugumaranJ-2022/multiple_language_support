@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Pause, Play, Square, XCircle, Loader2, Wifi, WifiOff, AlertCircle } from 'lucide-react';
-import type { RecordingState } from '../types';
+import type { RecognitionMode, RecordingState } from '../types';
 import { AudioWaveform } from './AudioWaveform';
 import { useMicrophone } from '../hooks/useMicrophone';
 
 interface AudioRecorderProps {
   recordingState: RecordingState;
   onStateChange: (state: RecordingState) => void;
+  recognitionMode?: RecognitionMode;
   noiseSuppression?: boolean;
   echoCancellation?: boolean;
   micSensitivity?: number;
@@ -34,6 +35,7 @@ function formatDuration(seconds: number): string {
 export function AudioRecorder({
   recordingState,
   onStateChange,
+  recognitionMode = 'offline',
   noiseSuppression = true,
   echoCancellation = true,
   micSensitivity = 1.0,
@@ -85,6 +87,12 @@ export function AudioRecorder({
       return;
     }
     setElapsedSeconds(0);
+    if (recognitionMode === 'online_browser') {
+      onStateChange('connecting');
+      const ok = onStartStream ? await onStartStream() : false;
+      onStateChange(ok ? 'recording' : 'error');
+      return;
+    }
     onStateChange('requesting_permission');
     const micOk = await mic.startCapture();
     if (!micOk) {
@@ -104,14 +112,18 @@ export function AudioRecorder({
 
   const handlePause = () => {
     if (recordingState !== 'recording') return;
-    mic.pauseCapture();
+    if (recognitionMode !== 'online_browser') {
+      mic.pauseCapture();
+    }
     onPauseStream?.();
     onStateChange('paused');
   };
 
   const handleResume = () => {
     if (recordingState !== 'paused') return;
-    mic.resumeCapture();
+    if (recognitionMode !== 'online_browser') {
+      mic.resumeCapture();
+    }
     onResumeStream?.();
     onStateChange('recording');
   };
@@ -119,7 +131,7 @@ export function AudioRecorder({
   const handleStop = async () => {
     if (recordingState !== 'recording' && recordingState !== 'paused') return;
     onStateChange('finalizing');
-    const blob = await mic.stopCaptureAndGetBlob();
+    const blob = recognitionMode === 'online_browser' ? null : await mic.stopCaptureAndGetBlob();
     if (onStopStream) {
       await onStopStream(blob);
     }
@@ -130,7 +142,9 @@ export function AudioRecorder({
     if (recordingState !== 'recording' && recordingState !== 'paused' && recordingState !== 'connecting') {
       return;
     }
-    mic.cancelCapture();
+    if (recognitionMode !== 'online_browser') {
+      mic.cancelCapture();
+    }
     onCancelStream?.();
     setElapsedSeconds(0);
     onStateChange('cancelled');

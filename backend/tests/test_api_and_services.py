@@ -277,3 +277,27 @@ def test_websocket_continuous_streaming_real_audio(client: TestClient):
         assert len(completed["original_text"]) > 0
         assert "project" in completed["english_text"].lower()
 
+
+def test_text_translation_endpoint(client):
+    r_en = client.post(
+        "/api/translate/text",
+        json={"text": "Hello everyone, this is a live test.", "source_language": "en-IN", "request_seq": 7},
+    )
+    assert r_en.status_code == 200
+    data_en = r_en.json()
+    assert data_en["english_text"] == "Hello everyone, this is a live test."
+    assert data_en["detected_language"] == "en"
+    assert data_en["request_seq"] == 7
+    assert data_en["translator_engine"] == "english-passthrough"
+
+    r_ta = client.post(
+        "/api/translate/text",
+        json={"text": "வணக்கம், என்ன செய்கிறாய்?", "source_language": "ta-IN", "is_final": True, "request_seq": 8},
+    )
+    assert r_ta.status_code == 200
+    data_ta = r_ta.json()
+    assert data_ta["detected_language"] == "ta"
+    assert data_ta["request_seq"] == 8
+    assert len(data_ta["english_text"]) > 0
+    assert data_ta["processing_time_ms"] >= 0.0
+

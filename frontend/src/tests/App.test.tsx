@@ -28,4 +28,38 @@ describe('LinguaVoice AI Frontend', () => {
     expect(screen.getByRole('heading', { name: /Live Transcription/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /English Translation/i })).toBeInTheDocument();
   });
+
+  it('defaults to Local Offline Mode and enforces privacy consent before enabling Instant Browser Mic', () => {
+    const mockCtor = function () {
+      return {
+        continuous: false,
+        interimResults: false,
+        lang: 'en-IN',
+        maxAlternatives: 1,
+        start: () => {},
+        stop: () => {},
+        abort: () => {},
+        onstart: null,
+        onresult: null,
+        onerror: null,
+        onend: null,
+      };
+    };
+    (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition = mockCtor;
+
+    render(<App />);
+    expect(screen.getByRole('button', { name: /Local Offline Mode/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Instant Browser Mic \(Online\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/Source: Auto-Detect/i)).toBeInTheDocument();
+
+    // Clicking Instant Browser Mic opens privacy warning modal
+    fireEvent.click(screen.getByRole('button', { name: /Instant Browser Mic \(Online\)/i }));
+    expect(screen.getByRole('dialog', { name: /Online Speech Recognition Privacy Warning/i })).toBeInTheDocument();
+
+    // Accepting privacy switches to Online mode and shows Source Language selector
+    fireEvent.click(screen.getByRole('button', { name: /I Understand, Enable Online Mode/i }));
+    expect(screen.getByLabelText(/Online Source Language/i)).toBeInTheDocument();
+
+    delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+  });
 });

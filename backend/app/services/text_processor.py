@@ -38,7 +38,7 @@ def normalize_english_text(text: str, grammar_correction: bool = False, ensure_t
     return cleaned
 
 
-def deduplicate_overlap(existing_text: str, new_text: str, max_overlap_words: int = 12) -> str:
+def deduplicate_overlap(existing_text: str, new_text: str, max_overlap_words: int = 24) -> str:
     """Remove overlapping boundary words between consecutive streaming windows while keeping intentional speech."""
     existing = existing_text.strip()
     incoming = new_text.strip()

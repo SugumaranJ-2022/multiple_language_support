@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
@@ -17,9 +19,12 @@ from app.schemas.api_schemas import (
     HistoryCreateRequest,
     LanguageMetadataSchema,
     SegmentSchema,
+    TextTranslationRequest,
+    TextTranslationResponse,
     TranslationResponse,
 )
 from app.services.audio_processor import AudioProcessingError, decode_audio_file
+from app.services.fallback_translator import fallback_translator, infer_lang_code_from_script
 from app.services.speech_engine import speech_engine
 
 router = APIRouter(prefix="/api", tags=["translation"])
@@ -182,4 +187,45 @@ async def translate_uploaded_audio(
         save_to_history=save_to_history,
         title=title,
         db=db,
+    )
+
+
+@router.post("/translate/text", response_model=TextTranslationResponse)
+async def translate_live_text(payload: TextTranslationRequest) -> TextTranslationResponse:
+    """Translate interim or finalized transcript text to English using local IndicTrans2 / NLLB-200."""
+    t0 = time.perf_counter()
+    raw_lang = (payload.source_language or "auto").strip().lower()
+    base_lang = raw_lang.split("-")[0] if raw_lang != "auto" else "auto"
+    resolved_lang = base_lang if base_lang in {"en", "ta", "te", "kn", "ml", "hi"} else infer_lang_code_from_script(
+        payload.text
+    )
+
+    english_text, val_status = await speech_engine.translate_text_or_audio(
+        original_text=payload.text,
+        detected_lang=resolved_lang,
+        samples=None,
+        grammar_correction=payload.grammar_correction,
+        enable_fallback=True,
+    )
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+
+    if resolved_lang == "en" and val_status == "valid":
+        engine_name = "english-passthrough"
+    elif fallback_translator._it2_model is not None:
+        engine_name = "indictrans2"
+    elif fallback_translator._model is not None:
+        engine_name = "nllb-200"
+    else:
+        engine_name = "local-fallback"
+
+    return TextTranslationResponse(
+        original_text=payload.text.strip(),
+        english_text=english_text,
+        detected_language=resolved_lang,
+        target_language=payload.target_language,
+        validation_status=val_status,
+        is_final=payload.is_final,
+        processing_time_ms=elapsed_ms,
+        translator_engine=engine_name,
+        request_seq=payload.request_seq,
     )

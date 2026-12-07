@@ -41,14 +41,15 @@ class Settings(BaseSettings):
     AUDIO_CHANNELS: int = Field(default=1, ge=1, le=2)
     VAD_ENABLED: bool = True
     VAD_THRESHOLD: float = Field(default=0.30, ge=0.1, le=0.9)
-    SILENCE_ENDPOINT_MS: int = Field(default=1200, ge=300, le=3000)
-    SPEECH_PADDING_MS: int = Field(default=450, ge=100, le=1000)
-    BEAM_SIZE: int = Field(default=5, ge=1, le=10)
+    SILENCE_ENDPOINT_MS: int = Field(default=700, ge=300, le=3000)
+    SPEECH_PADDING_MS: int = Field(default=300, ge=100, le=1000)
+    BEAM_SIZE: int = Field(default=2, ge=1, le=10)
+    NLLB_BEAM_SIZE: int = Field(default=1, ge=1, le=8)
 
-    STREAM_MIN_WINDOW_SECONDS: float = Field(default=3.0, ge=1.5, le=10.0)
+    STREAM_MIN_WINDOW_SECONDS: float = Field(default=2.0, ge=1.5, le=10.0)
     STREAM_WINDOW_SECONDS: float = Field(default=12.0, ge=3.0, le=30.0)
     STREAM_MAX_WINDOW_SECONDS: float = Field(default=25.0, ge=10.0, le=35.0)
-    STREAM_OVERLAP_SECONDS: float = Field(default=2.0, ge=0.5, le=5.0)
+    STREAM_OVERLAP_SECONDS: float = Field(default=2.5, ge=0.5, le=5.0)
 
     MAX_UPLOAD_SIZE_MB: int = Field(default=100, ge=1, le=1024)
     MAX_AUDIO_DURATION_SECONDS: int = Field(default=7200, ge=10, le=28800)

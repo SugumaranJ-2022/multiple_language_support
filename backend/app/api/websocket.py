@@ -37,7 +37,7 @@ async def _transcription_worker(
     """Stage 1 background worker: continuously transcribes queued audio without blocking WebSocket."""
     while not stop_signal.is_set():
         session: StreamingSession = session_getter()
-        if session.state not in ("recording", "stopping"):
+        if session.state != "recording":
             try:
                 await asyncio.wait_for(session.work_event.wait(), timeout=0.3)
             except asyncio.TimeoutError:
@@ -45,7 +45,10 @@ async def _transcription_worker(
             session.work_event.clear()
             continue
 
-        events = await session.step_transcription(is_final_flush=False)
+        async with session.step_lock:
+            if session.state != "recording":
+                continue
+            events = await session.step_transcription(is_final_flush=False)
         if events:
             for ev in events:
                 await _send_safe(websocket, send_lock, ev)
@@ -257,12 +260,13 @@ async def websocket_translate(websocket: WebSocket) -> None:
                 )
 
                 # 1. Drain all remaining audio through Stage 1 transcription
-                while session.queued_seconds > 0 or session.preliminary_original_text:
-                    events = await session.step_transcription(is_final_flush=True)
-                    for ev in events:
-                        await _send_safe(websocket, send_lock, ev)
-                    if not events and session.queued_seconds < 0.3:
-                        break
+                async with session.step_lock:
+                    while session.queued_seconds > 0 or session.preliminary_original_text:
+                        events = await session.step_transcription(is_final_flush=True)
+                        for ev in events:
+                            await _send_safe(websocket, send_lock, ev)
+                        if not events and session.queued_seconds < 0.1:
+                            break
 
                 # 2. Wait for all pending Stage 2 English translations to complete
                 await session.translation_queue.join()

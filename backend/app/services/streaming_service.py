@@ -14,7 +14,7 @@ from app.core.security import cleanup_temp_files, create_safe_temp_file
 from app.services.audio_processor import decode_pcm16_bytes
 from app.services.model_manager import model_manager
 from app.services.speech_engine import speech_engine
-from app.services.text_processor import compute_local_agreement, deduplicate_overlap
+from app.services.text_processor import deduplicate_overlap
 
 MAGIC_HEADER = 0x4C56  # 'LV'
 MAX_RAM_UNPROCESSED_BYTES = 16000 * 2 * 120  # 2 minutes in RAM (~3.84 MB); overflow spools to disk
@@ -146,6 +146,7 @@ class StreamingSession:
 
     created_at: float = field(default_factory=time.monotonic)
     work_event: asyncio.Event = field(default_factory=asyncio.Event)
+    step_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     translation_queue: asyncio.Queue[TranslationJob] = field(default_factory=asyncio.Queue)
 
     @property
@@ -301,14 +302,16 @@ class StreamingSession:
         # Preliminary update while continuous speech is still growing
         if cut_samples is None:
             now = time.monotonic()
-            min_prelim_samples = int(2.0 * self.sample_rate)
+            min_prelim_samples = int(1.5 * self.sample_rate)
             if (
                 total_unprocessed_samples >= min_prelim_samples
-                and (now - self.last_partial_at) >= 2.2
+                and (now - self.last_partial_at) >= 1.5
                 and self.queued_seconds < self.max_window_seconds
             ):
                 self.last_partial_at = now
-                preview_bytes = self.overlap_tail + bytes(self.unprocessed_buffer)
+                max_preview_bytes = int(8.0 * self.bytes_per_second)
+                buf_tail = bytes(self.unprocessed_buffer[-max_preview_bytes:])
+                preview_bytes = (self.overlap_tail + buf_tail) if len(buf_tail) < max_preview_bytes else buf_tail
                 processed = decode_pcm16_bytes(preview_bytes, sample_rate=self.sample_rate)
                 res = await speech_engine.transcribe_source_audio(
                     samples=processed.samples,
@@ -318,6 +321,7 @@ class StreamingSession:
                     vad_enabled=self.vad_enabled,
                     vad_threshold=self.vad_threshold,
                     silence_duration_ms=self.silence_duration_ms,
+                    beam_size=1,
                 )
                 if res.original_text:
                     hyp = deduplicate_overlap(self.finalized_original_text, res.original_text)
@@ -328,68 +332,36 @@ class StreamingSession:
                         start_s = round(self.finalized_samples / float(self.sample_rate), 2)
                         end_s = round((self.finalized_samples + total_unprocessed_samples) / float(self.sample_rate), 2)
 
-                        agreed, tail = compute_local_agreement(self.preliminary_original_text, hyp)
-                        if agreed and len(agreed.split()) >= 4:
-                            self.finalized_original_text = f"{self.finalized_original_text} {agreed}".strip()
-                            self.preliminary_original_text = tail
-                            seg_id = self._next_final_seg_id()
-                            events.append(
-                                self._build_transcription_event(
-                                    seg_id=seg_id,
-                                    revision=1,
-                                    original_text=agreed,
-                                    detected_lang=primary_lang,
-                                    confidence=conf,
-                                    is_final=True,
-                                    start_s=start_s,
-                                    end_s=end_s,
-                                    proc_ms=res.processing_time_ms,
-                                )
+                        self.preliminary_original_text = hyp
+                        if not self.active_partial_segment_id:
+                            self.active_partial_segment_id = f"{self.session_id}-partial-{self.segment_counter + 1}"
+                        self.partial_revision += 1
+                        events.append(
+                            self._build_transcription_event(
+                                seg_id=self.active_partial_segment_id,
+                                revision=self.partial_revision,
+                                original_text=hyp,
+                                detected_lang=primary_lang,
+                                confidence=conf,
+                                is_final=False,
+                                start_s=start_s,
+                                end_s=end_s,
+                                proc_ms=res.processing_time_ms,
                             )
-                            await self.translation_queue.put(
-                                TranslationJob(
-                                    segment_id=seg_id,
-                                    revision=1,
-                                    original_text=agreed,
-                                    detected_language=primary_lang,
-                                    confidence=conf,
-                                    samples=processed.samples,
-                                    start_time=start_s,
-                                    end_time=end_s,
-                                    is_final=True,
-                                )
+                        )
+                        await self.translation_queue.put(
+                            TranslationJob(
+                                segment_id=self.active_partial_segment_id,
+                                revision=self.partial_revision,
+                                original_text=hyp,
+                                detected_language=primary_lang,
+                                confidence=conf,
+                                samples=None,  # Non-blocking NLLB-200 preview
+                                start_time=start_s,
+                                end_time=end_s,
+                                is_final=False,
                             )
-                        else:
-                            self.preliminary_original_text = hyp
-                            if not self.active_partial_segment_id:
-                                self.active_partial_segment_id = f"{self.session_id}-partial-{self.segment_counter + 1}"
-                            self.partial_revision += 1
-                            events.append(
-                                self._build_transcription_event(
-                                    seg_id=self.active_partial_segment_id,
-                                    revision=self.partial_revision,
-                                    original_text=hyp,
-                                    detected_lang=primary_lang,
-                                    confidence=conf,
-                                    is_final=False,
-                                    start_s=start_s,
-                                    end_s=end_s,
-                                    proc_ms=res.processing_time_ms,
-                                )
-                            )
-                            await self.translation_queue.put(
-                                TranslationJob(
-                                    segment_id=self.active_partial_segment_id,
-                                    revision=self.partial_revision,
-                                    original_text=hyp,
-                                    detected_language=primary_lang,
-                                    confidence=conf,
-                                    samples=None,  # Avoid heavy Whisper fallback on partial
-                                    start_time=start_s,
-                                    end_time=end_s,
-                                    is_final=False,
-                                )
-                            )
+                        )
             return events
 
         # Committed slice at silence endpoint, max window, or final flush
@@ -399,15 +371,18 @@ class StreamingSession:
 
         infer_bytes = self.overlap_tail + raw_slice
         overlap_byte_len = int(self.overlap_seconds * self.sample_rate) * 2
+        had_overlap = bool(self.overlap_tail)
         self.overlap_tail = raw_slice[-overlap_byte_len:] if (is_max_cut and not is_final_flush) else b""
 
         start_s = round(self.processed_samples / float(self.sample_rate), 2)
         self.processed_samples += cut_samples
         end_s = round(self.processed_samples / float(self.sample_rate), 2)
 
-        if len(infer_bytes) < int(0.3 * self.bytes_per_second):
+        min_infer_bytes = int(0.1 * self.bytes_per_second) if is_final_flush else int(0.3 * self.bytes_per_second)
+        if len(infer_bytes) < min_infer_bytes:
             return events
 
+        prompt_ctx = self.finalized_original_text[-120:].strip() if (had_overlap and self.finalized_original_text) else None
         processed = decode_pcm16_bytes(infer_bytes, sample_rate=self.sample_rate)
         res = await speech_engine.transcribe_source_audio(
             samples=processed.samples,
@@ -417,6 +392,7 @@ class StreamingSession:
             vad_enabled=self.vad_enabled,
             vad_threshold=self.vad_threshold,
             silence_duration_ms=self.silence_duration_ms,
+            initial_prompt=prompt_ctx,
         )
 
         self.finalized_samples = self.processed_samples
