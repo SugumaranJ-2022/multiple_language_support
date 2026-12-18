@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Pause, Play, Square, XCircle, Loader2, Wifi, WifiOff, AlertCircle } from 'lucide-react';
+import { Mic, Pause, Play, Square, XCircle, Loader2, Wifi, WifiOff, AlertCircle, Upload } from 'lucide-react';
 import type { RecognitionMode, RecordingState } from '../types';
 import { AudioWaveform } from './AudioWaveform';
 import { useMicrophone } from '../hooks/useMicrophone';
@@ -20,6 +20,8 @@ interface AudioRecorderProps {
   onResumeStream?: () => void;
   onStopStream?: (fallbackBlob: Blob | null) => Promise<void>;
   onCancelStream?: () => void;
+  onUploadFile?: (file: File) => Promise<void>;
+  isUploading?: boolean;
 }
 
 function formatDuration(seconds: number): string {
@@ -48,9 +50,12 @@ export function AudioRecorder({
   onResumeStream,
   onStopStream,
   onCancelStream,
+  onUploadFile,
+  isUploading = false,
 }: AudioRecorderProps) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const timerRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const mic = useMicrophone({
     noiseSuppression,
@@ -251,15 +256,41 @@ export function AudioRecorder({
 
       <div className="flex flex-wrap items-center gap-2.5">
         {!isActive && (
-          <button
-            type="button"
-            onClick={handleStart}
-            disabled={isBusy}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
-          >
-            {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
-            {recordingState === 'finalizing' ? 'Finalizing...' : isBusy ? 'Preparing...' : 'Start Recording'}
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={handleStart}
+              disabled={isBusy || isUploading}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+            >
+              {isBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
+              {recordingState === 'finalizing' ? 'Finalizing...' : isBusy ? 'Preparing...' : 'Start Recording'}
+            </button>
+            {onUploadFile && (
+              <>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".wav,.mp3,.m4a,.ogg,.flac,.webm,.aac,audio/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = '';
+                    if (f) void onUploadFile(f);
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isBusy || isUploading}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+                  {isUploading ? 'Analyzing File...' : 'Upload Audio File'}
+                </button>
+              </>
+            )}
+          </>
         )}
 
         {recordingState === 'recording' && (

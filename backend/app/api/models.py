@@ -36,6 +36,19 @@ async def get_model_status() -> ModelStatusResponse:
     )
 
 
+@router.get("/model/recommend")
+async def recommend_model(
+    language: str | None = None,
+    profile: str = "auto",
+    duration_seconds: float | None = None,
+) -> dict:
+    return model_manager.recommend_model(
+        language=language,
+        duration_seconds=duration_seconds,
+        profile=profile,
+    )
+
+
 @router.post("/model/load", response_model=ModelStatusResponse)
 async def load_model(payload: ModelLoadRequest) -> ModelStatusResponse:
     try:

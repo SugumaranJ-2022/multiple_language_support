@@ -26,9 +26,11 @@ import {
   fetchModelStatus,
   fetchSettings,
   loadModel,
+  recommendModel,
   resetConversationSession,
   saveHistorySession,
   translateLiveText,
+  uploadAndTranslateAudio,
 } from '../services/api';
 import type {
   AppSettings,
@@ -50,7 +52,8 @@ const CONVERSATION_LANGUAGES: Array<{ code: ConversationLang; label: string; bcp
   { code: 'hi', label: 'Hindi (हिन्दी)', bcp47: 'hi-IN' },
 ];
 
-const PROFILE_TO_MODEL: Record<PerformanceProfile, WhisperModelId> = {
+const PROFILE_TO_MODEL: Record<Exclude<PerformanceProfile, 'auto'>, WhisperModelId> = {
+  ultra_fast: 'tiny',
   fast: 'base',
   balanced: 'small',
   accuracy: 'medium',
@@ -63,7 +66,7 @@ export function ConversationMode() {
   const [activeSpeaker, setActiveSpeaker] = useState<'A' | 'B'>('A');
   const [speakerSelectionMode, setSpeakerSelectionMode] = useState<'manual' | 'auto'>('manual');
   const [recognitionMode, setRecognitionMode] = useState<RecognitionMode>('offline');
-  const [performanceProfile, setPerformanceProfile] = useState<PerformanceProfile>('balanced');
+  const [performanceProfile, setPerformanceProfile] = useState<PerformanceProfile>('auto');
   const [recordingState, setRecordingState] = useState<RecordingState>('idle');
 
   const [onlineConsentAccepted, setOnlineConsentAccepted] = useState(false);
@@ -79,8 +82,10 @@ export function ConversationMode() {
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const processedOfflineSegIdsRef = useRef<Set<string>>(new Set());
+  const offlineTurnCounterRef = useRef<number>(0);
   const processedBrowserCountRef = useRef<number>(0);
   const gatedByTtsRef = useRef<boolean>(false);
 
@@ -179,9 +184,10 @@ export function ConversationMode() {
   useEffect(() => {
     if (recognitionMode !== 'offline') return;
     const segs = ws.wsState.segments;
+    const wsSession = ws.wsState.sessionId || 'ws';
     for (const seg of segs) {
       if (!seg.is_final || !seg.english_text) continue;
-      const key = `${seg.segment_index}-${seg.start_time}-${seg.original_text || ''}`;
+      const key = `${wsSession}-${seg.segment_index}-${seg.start_time}-${seg.original_text || ''}`;
       if (processedOfflineSegIdsRef.current.has(key)) continue;
       processedOfflineSegIdsRef.current.add(key);
 
@@ -192,7 +198,7 @@ export function ConversationMode() {
       }
 
       const tgtLang: ConversationLang = inferredSpeaker === 'A' ? personBLang : personALang;
-      const uttId = `${sessionId}-off-${seg.segment_index}`;
+      const uttId = `${sessionId}-off-${wsSession}-${seg.segment_index}-${offlineTurnCounterRef.current++}`;
 
       // If inferred speaker flipped target away from current WS target_language, re-translate text cleanly
       if (tgtLang !== activeTargetLang && seg.original_text) {
@@ -263,12 +269,21 @@ export function ConversationMode() {
 
   const handleProfileChange = async (profile: PerformanceProfile) => {
     setPerformanceProfile(profile);
-    const targetModel = PROFILE_TO_MODEL[profile];
     try {
+      let targetModel: WhisperModelId;
+      if (profile === 'auto') {
+        const rec = await recommendModel({
+          language: speakerSelectionMode === 'manual' ? activeSourceLang : 'auto',
+          profile: 'auto',
+        });
+        targetModel = rec.recommended_model;
+      } else {
+        targetModel = PROFILE_TO_MODEL[profile];
+      }
       const updated = await loadModel(targetModel, appSettings?.preferred_device || 'auto');
       setModelStatus(updated);
     } catch {
-      setBannerError(`Unable to switch offline Whisper model to '${targetModel}'.`);
+      setBannerError(`Unable to switch offline Whisper model for '${profile}' mode.`);
     }
   };
 
@@ -296,16 +311,37 @@ export function ConversationMode() {
       return browserSpeech.startRecognition();
     }
     browserSpeech.cancelRecognition();
+    const srcLang = speakerSelectionMode === 'manual' ? activeSourceLang : 'auto';
+    let beamToUse = performanceProfile === 'ultra_fast' || performanceProfile === 'fast' ? 1 : 2;
+    let isFast = performanceProfile === 'ultra_fast' || performanceProfile === 'fast';
+
+    if (performanceProfile === 'auto') {
+      try {
+        const rec = await recommendModel({ language: srcLang, profile: 'auto' });
+        beamToUse = rec.beam_size;
+        isFast = rec.recommended_model === 'tiny' || rec.recommended_model === 'base';
+        if (modelStatus?.model_name !== rec.recommended_model) {
+          const updated = await loadModel(rec.recommended_model, appSettings?.preferred_device || 'auto');
+          setModelStatus(updated);
+        }
+      } catch {
+        // Keep current loaded model if recommendation lookup fails
+      }
+    }
+
     return ws.connectAndStart({
-      language_override: speakerSelectionMode === 'manual' ? activeSourceLang : 'auto',
+      language_override: srcLang,
       target_language: activeTargetLang,
       grammar_correction: appSettings?.grammar_correction,
       vad_enabled: appSettings?.vad_enabled,
       vad_threshold: appSettings?.vad_threshold,
-      silence_duration_ms: appSettings?.silence_duration_ms,
+      silence_duration_ms: isFast ? 450 : appSettings?.silence_duration_ms,
+      min_window_seconds: isFast ? 1.2 : undefined,
       window_seconds: appSettings?.stream_window_seconds,
       overlap_seconds: appSettings?.stream_overlap_seconds,
       enable_fallback: appSettings?.enable_fallback_translation,
+      beam_size: beamToUse,
+      enable_partials: false,
     });
   };
 
@@ -337,6 +373,76 @@ export function ConversationMode() {
         ws.sendControl('cancel');
         ws.disconnect();
       }
+    }
+  };
+
+  const handleUploadAudio = async (file: File) => {
+    setBannerError(null);
+    setSavedNotice(null);
+    setIsUploading(true);
+    try {
+      const langOverride = speakerSelectionMode === 'manual' ? activeSourceLang : undefined;
+      const res = await uploadAndTranslateAudio(file, {
+        language_override: langOverride,
+        performance_profile: performanceProfile,
+      });
+      fetchModelStatus().then(setModelStatus).catch(() => {});
+      const detectedLang = res.language_metadata?.primary_language || activeSourceLang;
+
+      let inferredSpeaker: 'A' | 'B' = activeSpeaker;
+      if (speakerSelectionMode === 'auto' && personALang !== personBLang) {
+        if (detectedLang === personALang) inferredSpeaker = 'A';
+        else if (detectedLang === personBLang) inferredSpeaker = 'B';
+      }
+
+      const tgtLang: ConversationLang = inferredSpeaker === 'A' ? personBLang : personALang;
+      const uttId = `${sessionId}-upload-${offlineTurnCounterRef.current++}`;
+      let finalTranslated = res.english_text || '';
+      const originalFromSegs = res.segments
+        .map((s) => s.original_text || s.english_text)
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+
+      if (tgtLang !== 'en' && finalTranslated) {
+        const tr = await translateLiveText({
+          text: finalTranslated,
+          source_language: 'en',
+          target_language: tgtLang,
+          is_final: true,
+          session_id: sessionId,
+          utterance_id: uttId,
+          speaker: inferredSpeaker,
+        });
+        finalTranslated = tr.translated_text || finalTranslated;
+      }
+
+      if (!finalTranslated) {
+        setBannerError('No speech could be recognized in the uploaded audio file.');
+        return;
+      }
+
+      const item: ConversationTurnItem = {
+        utterance_id: uttId,
+        speaker: inferredSpeaker,
+        source_lang: detectedLang,
+        target_lang: tgtLang,
+        original_text: originalFromSegs || file.name,
+        translated_text: finalTranslated,
+        is_final: true,
+        confidence_label: res.status === 'completed' ? 'high' : 'low',
+        processing_time_ms: res.processing_time_ms,
+        timestamp: new Date().toLocaleTimeString(),
+      };
+      setTurns((prev) => [...prev, item]);
+      if (autoSpeak && item.confidence_label !== 'low') {
+        tts.enqueueSpeak(item.translated_text, item.target_lang);
+      }
+      setRecordingState('completed');
+    } catch {
+      setBannerError('Failed to process the uploaded audio file. Supported formats: WAV, MP3, M4A, OGG, FLAC, WEBM, AAC.');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -528,9 +634,11 @@ export function ConversationMode() {
               onChange={(e) => void handleProfileChange(e.target.value as PerformanceProfile)}
               className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2"
             >
+              <option value="auto">Smart Auto (Recommended)</option>
+              <option value="ultra_fast">Ultra-Fast Mode (Whisper Tiny INT8 - Best for English)</option>
               <option value="fast">Fast Mode (Whisper Base INT8)</option>
               <option value="balanced">Balanced Mode (Whisper Small INT8)</option>
-              <option value="accuracy">Accuracy Mode (Whisper Medium INT8)</option>
+              <option value="accuracy">Accuracy Mode (Whisper Medium INT8 - Best for Indic)</option>
             </select>
           </label>
         </div>
@@ -677,6 +785,8 @@ export function ConversationMode() {
         onResumeStream={handleResumeStream}
         onStopStream={handleStopStream}
         onCancelStream={handleCancelStream}
+        onUploadFile={handleUploadAudio}
+        isUploading={isUploading}
       />
 
       {/* Live Provisional Turn */}

@@ -26,6 +26,7 @@ from app.schemas.api_schemas import (
 from app.services.audio_processor import AudioProcessingError, decode_audio_file
 from app.services.conversation_memory import ConversationTurn, conversation_memory
 from app.services.fallback_translator import fallback_translator, infer_lang_code_from_script
+from app.services.model_manager import model_manager
 from app.services.quality_validator import validate_translation_quality
 from app.services.speech_engine import speech_engine
 from app.services.text_processor import normalize_english_text
@@ -40,6 +41,7 @@ async def _handle_audio_translation(
     save_to_history: bool | None,
     title: str | None,
     db: Session,
+    performance_profile: str | None = None,
 ) -> TranslationResponse:
     safe_name = sanitize_filename(file.filename)
     try:
@@ -77,6 +79,14 @@ async def _handle_audio_translation(
         effective_override = language_override or (
             None if app_cfg.auto_language_detection else app_cfg.language_override
         )
+        selected_model_name = app_cfg.selected_model
+        if performance_profile:
+            rec = model_manager.recommend_model(
+                language=effective_override,
+                duration_seconds=processed.duration_seconds,
+                profile=performance_profile,
+            )
+            selected_model_name = rec["recommended_model"]
 
         try:
             result = await speech_engine.translate_audio(
@@ -86,7 +96,7 @@ async def _handle_audio_translation(
                 language_override=effective_override,
                 grammar_correction=app_cfg.grammar_correction,
                 vad_enabled=app_cfg.vad_enabled,
-                model_name=app_cfg.selected_model,  # type: ignore[arg-type]
+                model_name=selected_model_name,  # type: ignore[arg-type]
             )
         except Exception as exc:
             raise HTTPException(
@@ -181,6 +191,7 @@ async def translate_uploaded_audio(
     language_override: str | None = Form(default=None),
     save_to_history: bool | None = Form(default=None),
     title: str | None = Form(default=None),
+    performance_profile: str = Form(default="auto"),
     db: Session = Depends(get_db),
 ) -> TranslationResponse:
     return await _handle_audio_translation(
@@ -190,6 +201,7 @@ async def translate_uploaded_audio(
         save_to_history=save_to_history,
         title=title,
         db=db,
+        performance_profile=performance_profile,
     )
 
 

@@ -10,6 +10,8 @@ def normalize_english_text(text: str, grammar_correction: bool = False, ensure_t
 
     cleaned = re.sub(r"\s+", " ", text).strip()
     cleaned = re.sub(r"\s+([.,!?;:])", r"\1", cleaned)
+    cleaned = re.sub(r"\b([A-Za-z]+)\s+'(ll|re|ve|m|d|s|t)\b", r"\1'\2", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b([A-Za-z]+)\s+n't\b", r"\1n't", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"([.,!?;:])([A-Za-z])", r"\1 \2", cleaned)
 
     if grammar_correction:

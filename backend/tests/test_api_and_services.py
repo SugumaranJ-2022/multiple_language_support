@@ -60,7 +60,7 @@ def test_health_and_languages(client: TestClient):
 def test_models_and_settings_crud(client: TestClient):
     m = client.get("/api/models")
     assert m.status_code == 200
-    assert len(m.json()["models"]) == 4
+    assert len(m.json()["models"]) == 5
 
     s = client.get("/api/settings")
     assert s.status_code == 200

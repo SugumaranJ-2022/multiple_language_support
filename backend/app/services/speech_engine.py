@@ -150,6 +150,7 @@ class SpeechEngine:
             vad_filter=vad_enabled,
             vad_parameters=vad_params,
             beam_size=beam_size,
+            temperature=0.0,
             initial_prompt=initial_prompt,
             condition_on_previous_text=False,
             no_speech_threshold=0.80,
@@ -166,6 +167,7 @@ class SpeechEngine:
                 word_timestamps=False,
                 vad_filter=False,
                 beam_size=beam_size,
+                temperature=0.0,
                 initial_prompt=initial_prompt,
                 condition_on_previous_text=False,
                 no_speech_threshold=0.75,
@@ -298,6 +300,7 @@ class SpeechEngine:
             word_timestamps=False,
             vad_filter=False,
             beam_size=settings.BEAM_SIZE,
+            temperature=0.0,
             condition_on_previous_text=False,
         )
         return " ".join((s.text or "").strip() for s in segs).strip()
@@ -385,6 +388,7 @@ class SpeechEngine:
             vad_filter=vad_enabled,
             vad_parameters=vad_params,
             beam_size=settings.BEAM_SIZE,
+            temperature=0.0,
             condition_on_previous_text=False,
             no_speech_threshold=0.80,
             log_prob_threshold=-1.2,
@@ -401,6 +405,7 @@ class SpeechEngine:
                 multilingual=True if lang_param is None else False,
                 vad_filter=False,
                 beam_size=settings.BEAM_SIZE,
+                temperature=0.0,
                 condition_on_previous_text=False,
                 no_speech_threshold=0.75,
             )
@@ -526,6 +531,7 @@ class SpeechEngine:
             multilingual=True,
             vad_filter=False,
             beam_size=settings.BEAM_SIZE,
+            temperature=0.0,
             word_timestamps=False,
             condition_on_previous_text=False,
         )
@@ -547,6 +553,7 @@ class SpeechEngine:
             multilingual=True,
             vad_filter=False,
             beam_size=settings.BEAM_SIZE,
+            temperature=0.0,
             word_timestamps=False,
             condition_on_previous_text=False,
         )

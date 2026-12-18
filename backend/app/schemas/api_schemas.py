@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.core.config import SupportedWhisperModel
+
 
 class HealthResponse(BaseModel):
     status: str
@@ -27,7 +29,7 @@ class ModelStatusResponse(BaseModel):
 
 
 class ModelLoadRequest(BaseModel):
-    model_name: Literal["base", "small", "medium", "large-v3"]
+    model_name: SupportedWhisperModel
     preferred_device: Literal["auto", "cpu", "cuda"] | None = None
 
 
@@ -151,7 +153,7 @@ class HistoryListResponse(BaseModel):
 
 
 class SettingsSchema(BaseModel):
-    selected_model: Literal["base", "small", "medium", "large-v3"] = "small"
+    selected_model: SupportedWhisperModel = "small"
     model_preset: Literal["fast", "balanced", "high_accuracy", "maximum_accuracy"] = "balanced"
     preferred_device: Literal["auto", "cpu", "cuda"] = "auto"
     auto_language_detection: bool = True

@@ -11,14 +11,14 @@ export type RecordingState =
   | 'cancelled'
   | 'error';
 
-export type WhisperModelId = 'base' | 'small' | 'medium' | 'large-v3';
+export type WhisperModelId = 'tiny' | 'base' | 'small' | 'medium' | 'large-v3';
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type DisplayMode = 'both' | 'transcription' | 'translation';
 export type ExportScope = 'english' | 'source' | 'both';
 export type RecognitionMode = 'offline' | 'online_browser';
 export type ConversationLang = 'en' | 'ta' | 'te' | 'ml' | 'kn' | 'hi';
 export type SpeakerRole = 'A' | 'B' | 'auto';
-export type PerformanceProfile = 'fast' | 'balanced' | 'accuracy';
+export type PerformanceProfile = 'auto' | 'ultra_fast' | 'fast' | 'balanced' | 'accuracy';
 
 export interface ConversationTurnItem {
   utterance_id: string;

@@ -219,6 +219,16 @@ class FallbackTranslator:
                 local_files_only=settings.MODEL_OFFLINE_MODE,
             )
             self._model.eval()
+            try:
+                import torch
+
+                if not torch.cuda.is_available():
+                    self._model = torch.ao.quantization.quantize_dynamic(
+                        self._model, {torch.nn.Linear}, dtype=torch.qint8
+                    )
+                    logger.info("Local NLLB-200 model quantized to dynamic INT8 (qint8) for CPU.")
+            except Exception as q_exc:
+                logger.warning(f"NLLB-200 dynamic INT8 quantization skipped ({q_exc}); using FP32.")
             logger.info("Local NLLB-200 fallback model ready.")
 
     def translate_text(
@@ -274,18 +284,20 @@ class FallbackTranslator:
             if not sentences:
                 sentences = [stripped]
 
-            # Use IndicTrans2 Indic->EN when target is English and IndicTrans2 is cached
-            if tgt_code == "en" and resolved_src != "en" and self._ensure_indictrans2_loaded():
-                translated = self._translate_with_indictrans2(sentences, resolved_src)
-                if translated:
-                    return FallbackTranslationResult(
-                        available=True,
-                        translated_text=translated,
-                        source_language_id=nllb_src,
-                    )
-
-            # For EN->Indic and Indic<->Indic (and fallback), use local NLLB-200 directly (all 30 pairs)
-            self._ensure_loaded()
+            # Use local NLLB-200 directly for all 30 pairs (handles unpunctuated spoken Indic & proper nouns reliably);
+            # fall back to IndicTrans2 only if NLLB-200 fails to load.
+            try:
+                self._ensure_loaded()
+            except Exception as nllb_exc:
+                if tgt_code == "en" and resolved_src != "en" and self._ensure_indictrans2_loaded():
+                    translated = self._translate_with_indictrans2(sentences, resolved_src)
+                    if translated:
+                        return FallbackTranslationResult(
+                            available=True,
+                            translated_text=translated,
+                            source_language_id=nllb_src,
+                        )
+                raise nllb_exc
             assert self._tokenizer is not None and self._model is not None
 
             tgt_token_id = self._tokenizer.convert_tokens_to_ids(nllb_tgt)

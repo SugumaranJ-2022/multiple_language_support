@@ -46,6 +46,22 @@ export async function fetchModelStatus(): Promise<ModelStatus> {
   return data;
 }
 
+export async function recommendModel(params: {
+  language?: string;
+  profile?: string;
+  duration_seconds?: number;
+}): Promise<{
+  recommended_model: WhisperModelId;
+  beam_size: number;
+  reason: string;
+  cuda_available: boolean;
+  available_ram_mb: number;
+  cached_models: string[];
+}> {
+  const { data } = await api.get('/model/recommend', { params });
+  return data;
+}
+
 export async function loadModel(
   model_name: WhisperModelId,
   preferred_device?: 'auto' | 'cpu' | 'cuda'
@@ -72,7 +88,12 @@ export async function translateRecordedBlob(
 
 export async function uploadAndTranslateAudio(
   file: File,
-  options?: { language_override?: string; save_to_history?: boolean; title?: string },
+  options?: {
+    language_override?: string;
+    save_to_history?: boolean;
+    title?: string;
+    performance_profile?: string;
+  },
   onUploadProgress?: (pct: number) => void,
   signal?: AbortSignal
 ): Promise<TranslationResponse> {
@@ -83,6 +104,7 @@ export async function uploadAndTranslateAudio(
     form.append('save_to_history', String(options.save_to_history));
   }
   if (options?.title) form.append('title', options.title);
+  if (options?.performance_profile) form.append('performance_profile', options.performance_profile);
 
   const { data } = await api.post('/upload', form, {
     signal,

@@ -26,9 +26,12 @@ export interface StreamStartConfig {
   vad_enabled?: boolean;
   vad_threshold?: number;
   silence_duration_ms?: number;
+  min_window_seconds?: number;
   window_seconds?: number;
   overlap_seconds?: number;
   enable_fallback?: boolean;
+  beam_size?: number;
+  enable_partials?: boolean;
 }
 
 export interface CompletedStreamResult {
@@ -140,10 +143,13 @@ export function useWebSocketTranslation() {
               grammar_correction: config?.grammar_correction ?? false,
               vad_enabled: config?.vad_enabled ?? true,
               vad_threshold: config?.vad_threshold ?? 0.30,
-              silence_duration_ms: config?.silence_duration_ms ?? 700,
+              silence_duration_ms: config?.silence_duration_ms ?? 500,
+              min_window_seconds: config?.min_window_seconds ?? 1.5,
               window_seconds: config?.window_seconds ?? 12,
               overlap_seconds: config?.overlap_seconds ?? 2,
               enable_fallback: config?.enable_fallback ?? true,
+              beam_size: config?.beam_size ?? 1,
+              enable_partials: config?.enable_partials ?? true,
             })
           );
 

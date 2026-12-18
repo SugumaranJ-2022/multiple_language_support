@@ -184,9 +184,12 @@ async def websocket_translate(websocket: WebSocket) -> None:
                     vad_enabled=bool(data.get("vad_enabled", settings.VAD_ENABLED)),
                     vad_threshold=float(data.get("vad_threshold", settings.VAD_THRESHOLD)),
                     silence_duration_ms=int(data.get("silence_duration_ms", settings.SILENCE_ENDPOINT_MS)),
+                    min_window_seconds=float(data.get("min_window_seconds", settings.STREAM_MIN_WINDOW_SECONDS)),
                     preferred_window_seconds=float(data.get("window_seconds", settings.STREAM_WINDOW_SECONDS)),
                     overlap_seconds=float(data.get("overlap_seconds", settings.STREAM_OVERLAP_SECONDS)),
                     enable_fallback=bool(data.get("enable_fallback", settings.ENABLE_FALLBACK_TRANSLATION)),
+                    beam_size=int(data.get("beam_size", settings.BEAM_SIZE)),
+                    enable_partials=bool(data.get("enable_partials", True)),
                 )
                 session_id_ctx.set(session.session_id)
                 session.state = "recording"

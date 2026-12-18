@@ -168,6 +168,7 @@ export function Settings() {
                 ))
               ) : (
                 <>
+                  <option value="tiny">Whisper Tiny</option>
                   <option value="base">Whisper Base</option>
                   <option value="small">Whisper Small</option>
                   <option value="medium">Whisper Medium</option>

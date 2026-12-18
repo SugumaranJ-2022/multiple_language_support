@@ -51,12 +51,22 @@ def find_silence_endpoint_sample(
 
     start_frame = max(0, (min_samples // frame_samples) - required_silent_frames)
     num_frames = total_samples // frame_samples
-    silent_run = 0
+    if num_frames <= start_frame:
+        return None
 
+    # Estimate adaptive noise floor from the 15th percentile of 50ms frame RMS values
+    frame_rms_list = [
+        float(np.sqrt(np.mean(np.square(pcm_arr[idx * frame_samples : (idx + 1) * frame_samples]))))
+        for idx in range(num_frames)
+    ]
+    sorted_rms = sorted(frame_rms_list)
+    p15_rms = sorted_rms[max(0, int(0.15 * len(sorted_rms)))]
+    silence_thresh = max(0.010, min(0.035, p15_rms * 2.2))
+
+    silent_run = 0
     for f_idx in range(start_frame, num_frames):
-        seg = pcm_arr[f_idx * frame_samples : (f_idx + 1) * frame_samples]
-        rms = float(np.sqrt(np.mean(np.square(seg))))
-        if rms < 0.008:
+        rms = frame_rms_list[f_idx]
+        if rms < silence_thresh:
             silent_run += 1
             if silent_run >= required_silent_frames:
                 pad_samples = int((padding_ms / 1000.0) * sample_rate)
@@ -146,6 +156,8 @@ class StreamingSession:
     max_window_seconds: float = settings.STREAM_MAX_WINDOW_SECONDS
     overlap_seconds: float = settings.STREAM_OVERLAP_SECONDS
     enable_fallback: bool = settings.ENABLE_FALLBACK_TRANSLATION
+    beam_size: int = settings.BEAM_SIZE
+    enable_partials: bool = True
 
     created_at: float = field(default_factory=time.monotonic)
     work_event: asyncio.Event = field(default_factory=asyncio.Event)
@@ -307,12 +319,14 @@ class StreamingSession:
             now = time.monotonic()
             min_prelim_samples = int(1.5 * self.sample_rate)
             if (
-                total_unprocessed_samples >= min_prelim_samples
+                self.enable_partials
+                and not model_manager.inference_semaphore.locked()
+                and total_unprocessed_samples >= min_prelim_samples
                 and (now - self.last_partial_at) >= 1.5
                 and self.queued_seconds < self.max_window_seconds
             ):
                 self.last_partial_at = now
-                max_preview_bytes = int(8.0 * self.bytes_per_second)
+                max_preview_bytes = int(4.0 * self.bytes_per_second)
                 buf_tail = bytes(self.unprocessed_buffer[-max_preview_bytes:])
                 preview_bytes = (self.overlap_tail + buf_tail) if len(buf_tail) < max_preview_bytes else buf_tail
                 processed = decode_pcm16_bytes(preview_bytes, sample_rate=self.sample_rate)
@@ -395,6 +409,7 @@ class StreamingSession:
             vad_enabled=self.vad_enabled,
             vad_threshold=self.vad_threshold,
             silence_duration_ms=self.silence_duration_ms,
+            beam_size=self.beam_size,
             initial_prompt=prompt_ctx,
         )
 

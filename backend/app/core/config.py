@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-SupportedWhisperModel = Literal["base", "small", "medium", "large-v3"]
+SupportedWhisperModel = Literal["tiny", "base", "small", "medium", "large-v3"]
 
 
 class Settings(BaseSettings):
@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     MODEL_DEVICE: Literal["auto", "cpu", "cuda"] = "auto"
     CPU_COMPUTE_TYPE: str = "int8"
     GPU_COMPUTE_TYPE: str = "float16"
-    CPU_THREADS: int = Field(default_factory=lambda: min(4, os.cpu_count() or 4), ge=1, le=64)
+    CPU_THREADS: int = Field(default_factory=lambda: min(8, os.cpu_count() or 4), ge=1, le=64)
     MODEL_CACHE_DIR: str = "./models"
     MODEL_OFFLINE_MODE: bool = False
 
@@ -41,12 +41,12 @@ class Settings(BaseSettings):
     AUDIO_CHANNELS: int = Field(default=1, ge=1, le=2)
     VAD_ENABLED: bool = True
     VAD_THRESHOLD: float = Field(default=0.30, ge=0.1, le=0.9)
-    SILENCE_ENDPOINT_MS: int = Field(default=700, ge=300, le=3000)
+    SILENCE_ENDPOINT_MS: int = Field(default=500, ge=300, le=3000)
     SPEECH_PADDING_MS: int = Field(default=300, ge=100, le=1000)
-    BEAM_SIZE: int = Field(default=2, ge=1, le=10)
+    BEAM_SIZE: int = Field(default=1, ge=1, le=10)
     NLLB_BEAM_SIZE: int = Field(default=1, ge=1, le=8)
 
-    STREAM_MIN_WINDOW_SECONDS: float = Field(default=2.0, ge=1.5, le=10.0)
+    STREAM_MIN_WINDOW_SECONDS: float = Field(default=1.5, ge=1.0, le=10.0)
     STREAM_WINDOW_SECONDS: float = Field(default=12.0, ge=3.0, le=30.0)
     STREAM_MAX_WINDOW_SECONDS: float = Field(default=25.0, ge=10.0, le=35.0)
     STREAM_OVERLAP_SECONDS: float = Field(default=2.5, ge=0.5, le=5.0)
@@ -78,6 +78,10 @@ class Settings(BaseSettings):
     @property
     def model_cache_path(self) -> Path:
         path = Path(self.MODEL_CACHE_DIR)
+        if not path.is_absolute() and self.MODEL_CACHE_DIR in ("./models", "models"):
+            repo_models = Path(__file__).resolve().parents[3] / "models"
+            if repo_models.exists():
+                path = repo_models
         path.mkdir(parents=True, exist_ok=True)
         return path
 
