@@ -274,7 +274,7 @@ class ModelManager:
                 reason = "Low available RAM (<2 GB); selected 'base' to avoid memory pressure."
             elif "small" in cached or not cached:
                 rec_model = "small"
-                beam = 2
+                beam = 1 if lang == "auto" else 2
                 reason = f"Multilingual/Indic on CPU: selected 'small' (best CPU speed/accuracy balance)."
             elif "base" in cached:
                 rec_model = "base"

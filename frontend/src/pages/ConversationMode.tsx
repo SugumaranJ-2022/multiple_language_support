@@ -381,33 +381,35 @@ export function ConversationMode() {
     setSavedNotice(null);
     setIsUploading(true);
     try {
-      const langOverride = speakerSelectionMode === 'manual' ? activeSourceLang : undefined;
       const res = await uploadAndTranslateAudio(file, {
-        language_override: langOverride,
         performance_profile: performanceProfile,
+        target_language: activeTargetLang,
+        auto_detect: true,
       });
       fetchModelStatus().then(setModelStatus).catch(() => {});
       const detectedLang = res.language_metadata?.primary_language || activeSourceLang;
 
       let inferredSpeaker: 'A' | 'B' = activeSpeaker;
-      if (speakerSelectionMode === 'auto' && personALang !== personBLang) {
+      if (personALang !== personBLang) {
         if (detectedLang === personALang) inferredSpeaker = 'A';
         else if (detectedLang === personBLang) inferredSpeaker = 'B';
       }
 
       const tgtLang: ConversationLang = inferredSpeaker === 'A' ? personBLang : personALang;
       const uttId = `${sessionId}-upload-${offlineTurnCounterRef.current++}`;
-      let finalTranslated = res.english_text || '';
       const originalFromSegs = res.segments
         .map((s) => s.original_text || s.english_text)
         .filter(Boolean)
         .join(' ')
         .trim();
+      let finalTranslated = res.english_text || '';
 
-      if (tgtLang !== 'en' && finalTranslated) {
+      // If detected language matched the initial activeTargetLang (so backend routed to the same lang),
+      // re-translate original text directly to the inferred speaker's target language.
+      if (tgtLang !== activeTargetLang && originalFromSegs) {
         const tr = await translateLiveText({
-          text: finalTranslated,
-          source_language: 'en',
+          text: originalFromSegs,
+          source_language: detectedLang || 'auto',
           target_language: tgtLang,
           is_final: true,
           session_id: sessionId,

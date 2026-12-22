@@ -93,6 +93,8 @@ export async function uploadAndTranslateAudio(
     save_to_history?: boolean;
     title?: string;
     performance_profile?: string;
+    target_language?: string;
+    auto_detect?: boolean;
   },
   onUploadProgress?: (pct: number) => void,
   signal?: AbortSignal
@@ -105,6 +107,8 @@ export async function uploadAndTranslateAudio(
   }
   if (options?.title) form.append('title', options.title);
   if (options?.performance_profile) form.append('performance_profile', options.performance_profile);
+  if (options?.target_language) form.append('target_language', options.target_language);
+  if (options?.auto_detect !== undefined) form.append('auto_detect', String(options.auto_detect));
 
   const { data } = await api.post('/upload', form, {
     signal,

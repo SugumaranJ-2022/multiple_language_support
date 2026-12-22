@@ -1,0 +1,1502 @@
+[
+  {
+    "id": "en_01",
+    "file": "en_01.mp3",
+    "lang": "en",
+    "duration_s": 8.66,
+    "reference_text": "Hello, my name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow morning at ten.",
+    "original_transcription": "Hello, my name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Let's Ten",
+    "english_translation": "Hello, my name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Let's Ten",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_02",
+    "file": "en_02.mp3",
+    "lang": "en",
+    "duration_s": 8.76,
+    "reference_text": "Please send the updated quarterly budget report to the finance team before five o'clock this evening so we can review it.",
+    "original_transcription": "please send the updated quarterly budget report to the finance team before 5 o'clock this evening so we can review it",
+    "english_translation": "please send the updated quarterly budget report to the finance team before 5 o'clock this evening so we can review it",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_03",
+    "file": "en_03.mp3",
+    "lang": "en",
+    "duration_s": 10.01,
+    "reference_text": "The local offline speech recognition system is running directly on this laptop without sending any private audio to external servers.",
+    "original_transcription": "The local offline speech recognition system is running directly on this laptop without sending any private audio to external servers.",
+    "english_translation": "The local offline speech recognition system is running directly on this laptop without sending any private audio to external servers.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_04",
+    "file": "en_04.mp3",
+    "lang": "en",
+    "duration_s": 9.58,
+    "reference_text": "I am studying computer science at SRM College and working on a real-time multilingual translation assistant for classroom lectures.",
+    "original_transcription": "I am studying computer science at SRM College and working on a real-time multi-lingual translation. Assistant for classroom lectures",
+    "english_translation": "I am studying computer science at SRM College and working on a real-time multi-lingual translation. Assistant for classroom lectures",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_05",
+    "file": "en_05.mp3",
+    "lang": "en",
+    "duration_s": 8.38,
+    "reference_text": "Could you please speak a little more slowly and clearly so that everyone in the conference room can follow the presentation?",
+    "original_transcription": "Could you please speak a little more slowly and clearly so that everyone in the conference room can follow the presentation?",
+    "english_translation": "Could you please speak a little more slowly and clearly so that everyone in the conference room can follow the presentation?",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_06",
+    "file": "en_06.mp3",
+    "lang": "en",
+    "duration_s": 8.81,
+    "reference_text": "Yesterday we tested the new microphone setup in the quiet lab and the audio waveform stayed clean without any clipping.",
+    "original_transcription": "Yesterday we tested the new microphone setup in the quiet lab in the audio waveform state keying. Without any clipping.",
+    "english_translation": "Yesterday we tested the new microphone setup in the quiet lab in the audio waveform state keying. Without any clipping.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_07",
+    "file": "en_07.mp3",
+    "lang": "en",
+    "duration_s": 8.28,
+    "reference_text": "Tomorrow morning I will take the early train to Bengaluru and meet the engineering team at their office near Indiranagar.",
+    "original_transcription": "Tomorrow morning I will take the early train to Bengaluru and meet the engineering team at their office near Indiranagar.",
+    "english_translation": "Tomorrow morning I will take the early train to Bengaluru and meet the engineering team at their office near Indiranagar.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_08",
+    "file": "en_08.mp3",
+    "lang": "en",
+    "duration_s": 9.65,
+    "reference_text": "Make sure you save a backup copy of all your recorded conversation transcripts before closing the application at the end of the day.",
+    "original_transcription": "Make sure you save a backup copy of all your recorded conversation transcripts before closing the application at the end of the day.",
+    "english_translation": "Make sure you save a backup copy of all your recorded conversation transcripts before closing the application at the end of the day.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_09",
+    "file": "en_09.mp3",
+    "lang": "en",
+    "duration_s": 10.06,
+    "reference_text": "When two people speak different languages in the same room, manual turn-taking with headphones prevents echo and improves recognition accuracy.",
+    "original_transcription": "When two people speak different languages in the same room, manual turn taking with headphones prevents echo and improves recognition accuracy.",
+    "english_translation": "When two people speak different languages in the same room, manual turn taking with headphones prevents echo and improves recognition accuracy.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_10",
+    "file": "en_10.mp3",
+    "lang": "en",
+    "duration_s": 9.94,
+    "reference_text": "Our customer support desk receives calls in Tamil, Telugu, Malayalam, Hindi, and English throughout the entire working week.",
+    "original_transcription": "Our customer support desk receives calls in Tamil, Telugu, Malayalam, Hindi and English throughout the entire working week.",
+    "english_translation": "Our customer support desk receives calls in Tamil, Telugu, Malayalam, Hindi and English throughout the entire working week.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_11",
+    "file": "en_11.mp3",
+    "lang": "en",
+    "duration_s": 10.27,
+    "reference_text": "After we switched from greedy decoding to beam search, the transcription of proper nouns and technical terms became noticeably more reliable.",
+    "original_transcription": "After we switched from greedy decoding to bean search, the transcription of proper nouns and technical terms became noticeably more reliable.",
+    "english_translation": "After we switched from greedy decoding to bean search, the transcription of proper nouns and technical terms became noticeably more reliable.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_12",
+    "file": "en_12.mp3",
+    "lang": "en",
+    "duration_s": 9.14,
+    "reference_text": "Please check whether the battery level is above fifty percent before starting a long offline recording session on the field laptop.",
+    "original_transcription": "Please check whether the battery level is above 50% before starting a long offline recording session on on the field laptop.",
+    "english_translation": "Please check whether the battery level is above 50% before starting a long offline recording session on on the field laptop.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_13",
+    "file": "en_13.mp3",
+    "lang": "en",
+    "duration_s": 8.71,
+    "reference_text": "The doctor asked the patient to describe his symptoms clearly, including how long the fever and headache had lasted since Monday.",
+    "original_transcription": "The doctor asked the patient to describe his symptoms clearly, including how long the fever in headache had lasted since Monday.",
+    "english_translation": "The doctor asked the patient to describe his symptoms clearly, including how long the fever in headache had lasted since Monday.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_14",
+    "file": "en_14.mp3",
+    "lang": "en",
+    "duration_s": 8.54,
+    "reference_text": "We need to reserve three seats on the afternoon flight and book a hotel room close to the railway station for Friday night.",
+    "original_transcription": "We need to reserve 3 seats on the afternoon flight and book a hotel room close to the railway. Station for Friday night",
+    "english_translation": "We need to reserve 3 seats on the afternoon flight and book a hotel room close to the railway. Station for Friday night",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_15",
+    "file": "en_15.mp3",
+    "lang": "en",
+    "duration_s": 10.06,
+    "reference_text": "Every sentence in this benchmark dataset was designed to last roughly eight to ten seconds when spoken at a normal conversational pace.",
+    "original_transcription": "Every sentence in this benchmark data set was designed to last roughly 8-10 seconds when spoken at a normal conversational pace.",
+    "english_translation": "Every sentence in this benchmark data set was designed to last roughly 8-10 seconds when spoken at a normal conversational pace.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_16",
+    "file": "en_16.mp3",
+    "lang": "en",
+    "duration_s": 9.46,
+    "reference_text": "If the background noise from the air conditioner is too loud, try moving closer to the external USB microphone on your desk.",
+    "original_transcription": "If the background noise from the air conditioner is too loud, try moving closer to the external USB microphone on your desk.",
+    "english_translation": "If the background noise from the air conditioner is too loud, try moving closer to the external USB microphone on your desk.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_17",
+    "file": "en_17.mp3",
+    "lang": "en",
+    "duration_s": 10.1,
+    "reference_text": "During the software demonstration, the client asked how much memory the quantized neural network uses when running on a standard CPU.",
+    "original_transcription": "During the software demonstration, the client asked how much memory the quantized neural network uses when running on a standard CPU.",
+    "english_translation": "During the software demonstration, the client asked how much memory the quantized neural network uses when running on a standard CPU.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_18",
+    "file": "en_18.mp3",
+    "lang": "en",
+    "duration_s": 9.19,
+    "reference_text": "Let us review the action items from last week's meeting, starting with the database migration and the new file upload interface.",
+    "original_transcription": "Let us review the action items from last week's meeting. Starting with the database migration and the new file upload interface.",
+    "english_translation": "Let us review the action items from last week's meeting. Starting with the database migration and the new file upload interface.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_19",
+    "file": "en_19.mp3",
+    "lang": "en",
+    "duration_s": 10.42,
+    "reference_text": "You can export the completed conversation history as a text file, a structured JSON document, or a formatted PDF report.",
+    "original_transcription": "You can export the completed conversation history as a text file, A structured JSON document or a formatted PDF report.",
+    "english_translation": "You can export the completed conversation history as a text file, A structured JSON document or a formatted PDF report.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_20",
+    "file": "en_20.mp3",
+    "lang": "en",
+    "duration_s": 8.76,
+    "reference_text": "Thank you for waiting patiently on the line; I am checking your order number and delivery address in our system right now.",
+    "original_transcription": "Thank you for waiting patiently on the line. I am checking your order number and delivery address in our system right now.",
+    "english_translation": "Thank you for waiting patiently on the line. I am checking your order number and delivery address in our system right now.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_21",
+    "file": "en_21.mp3",
+    "lang": "en",
+    "duration_s": 9.31,
+    "reference_text": "Please remind the students to submit their final project reports by Wednesday afternoon and include all benchmark measurement tables.",
+    "original_transcription": "Please remind the students to submit their final project reports by Wednesday afternoon and include all benchmark measurement tables.",
+    "english_translation": "Please remind the students to submit their final project reports by Wednesday afternoon and include all benchmark measurement tables.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_22",
+    "file": "en_22.mp3",
+    "lang": "en",
+    "duration_s": 11.59,
+    "reference_text": "In rural clinics, doctors often need a reliable offline translator that works smoothly even when mobile internet connectivity is completely unavailable.",
+    "original_transcription": "In rural clinics, doctors often need a reliable offline translator that works smoothly even when mobile internet. Connectivity is completely unavailable.",
+    "english_translation": "In rural clinics, doctors often need a reliable offline translator that works smoothly even when mobile internet. Connectivity is completely unavailable.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_23",
+    "file": "en_23.mp3",
+    "lang": "en",
+    "duration_s": 9.65,
+    "reference_text": "Before deploying the update to production, we must run all automated unit tests and verify that the frontend builds without errors.",
+    "original_transcription": "Before deploying the update to production, we must run all automated unit tests and verify that the front-end bills without errors.",
+    "english_translation": "Before deploying the update to production, we must run all automated unit tests and verify that the front-end bills without errors.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_24",
+    "file": "en_24.mp3",
+    "lang": "en",
+    "duration_s": 8.64,
+    "reference_text": "The train arriving on platform number four is delayed by twenty minutes due to heavy rain along the coastal railway line.",
+    "original_transcription": "The train arriving on platform number 4 is delayed by 20 minutes due to heavy rain along Pei. Coastal Railway Line",
+    "english_translation": "The train arriving on platform number 4 is delayed by 20 minutes due to heavy rain along Pei. Coastal Railway Line",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_25",
+    "file": "en_25.mp3",
+    "lang": "en",
+    "duration_s": 9.74,
+    "reference_text": "I prefer using balanced mode for daily conversations because it gives accurate transcripts without making the listener wait too long.",
+    "original_transcription": "I prefer using balanced mode for daily conversations because it gives accurate transcripts without",
+    "english_translation": "I prefer using balanced mode for daily conversations because it gives accurate transcripts without",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_26",
+    "file": "en_26.mp3",
+    "lang": "en",
+    "duration_s": 9.0,
+    "reference_text": "Could you open the settings page and lower the microphone sensitivity gain back to one point zero to avoid audio distortion?",
+    "original_transcription": "Could you open the settings page and lower the microphone sensitivity gain back to 1.0? To avoid audio distortion",
+    "english_translation": "Could you open the settings page and lower the microphone sensitivity gain back to 1.0? To avoid audio distortion",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_27",
+    "file": "en_27.mp3",
+    "lang": "en",
+    "duration_s": 9.79,
+    "reference_text": "After preloading both the speech and translation models at server startup, the very first spoken sentence translates without any cold delay.",
+    "original_transcription": "After pre-loading both the speech and translation models at server startup, The very first spoken sentence translates without any cold delay.",
+    "english_translation": "After pre-loading both the speech and translation models at server startup, The very first spoken sentence translates without any cold delay.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_28",
+    "file": "en_28.mp3",
+    "lang": "en",
+    "duration_s": 9.07,
+    "reference_text": "Please double-check the spelling of the guest's name, the invoice total of four thousand rupees, and the scheduled appointment date.",
+    "original_transcription": "please double check the spelling of the guest's name, the invoice total of 4000 rupees and the scheduled appointment date.",
+    "english_translation": "please double check the spelling of the guest's name, the invoice total of 4000 rupees and the scheduled appointment date.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_29",
+    "file": "en_29.mp3",
+    "lang": "en",
+    "duration_s": 10.13,
+    "reference_text": "Our research group compared three different quantized Whisper models across five languages to measure word error rate and real-time latency.",
+    "original_transcription": "Our research group compared 3 different quantized whisper models across 5 languages too. Measure word error rate in real-time latency.",
+    "english_translation": "Our research group compared 3 different quantized whisper models across 5 languages too. Measure word error rate in real-time latency.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "en_30",
+    "file": "en_30.mp3",
+    "lang": "en",
+    "duration_s": 9.86,
+    "reference_text": "Once the audio file upload finishes processing, the translated text appears in the conversation panel and can be played back aloud.",
+    "original_transcription": "Once the audio file upload finishes processing, The translated text appears in the conversation panel and can be played back or loud.",
+    "english_translation": "Once the audio file upload finishes processing, The translated text appears in the conversation panel and can be played back or loud.",
+    "translation_engine": "passthrough"
+  },
+  {
+    "id": "hi_01",
+    "file": "hi_01.mp3",
+    "lang": "hi",
+    "duration_s": 8.54,
+    "reference_text": "नमस्ते, मेरा नाम सुकुमारन है और मैं चेन्नई के एसआरएम कॉलेज में कंप्यूटर साइंस की पढ़ाई कर रहा हूँ।",
+    "original_transcription": "नमस्ते, मिरा नाम सुकुमारन है, और में चिणनेई के एसरेम कोलेज मे खॉप्य। साइंस की पड़ाई ख़र रहा हूँ।",
+    "english_translation": "Hi, My name is Sukumaran, and I am a student at Essam College in Chennai. I'm getting into science.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_02",
+    "file": "hi_02.mp3",
+    "lang": "hi",
+    "duration_s": 9.72,
+    "reference_text": "कल सुबह दस बजे हमारे नए प्रोजेक्ट की समीक्षा के लिए एक महत्वपूर्ण बैठक है, इसलिए सभी समय पर उपस्थित रहें।",
+    "original_transcription": "कल सुबह दस भजे हमारे नैं प्रोजیکत की समिक्शा के लिये एक महत्व पूलन बैर्ठख है. इसलियے सभी सมैःपर उपस्थित रहीं.",
+    "english_translation": "Tomorrow at 10 o 'clock is a major milestone for our project. So they were all present.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_03",
+    "file": "hi_03.mp3",
+    "lang": "hi",
+    "duration_s": 9.26,
+    "reference_text": "यह ऑफलाइन अनुवाद प्रणाली बिना किसी इंटरनेट कनेक्शन के आपके कंप्यूटर पर सुरक्षित और तेज़ी से काम करती है।",
+    "original_transcription": "ये अप्लाई अनुवाद प्रनाली बिना किसी अंतरनेट कनेक्छन के आपके कमठूड़ः पर सुरक्सित और तेजी से काम. करती है.",
+    "english_translation": "This application translation system works smoothly and quickly on your computer without any Internet connection. Does.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_04",
+    "file": "hi_04.mp3",
+    "lang": "hi",
+    "duration_s": 9.46,
+    "reference_text": "कृपया थोड़ा धीरे और स्पष्ट बोलें, ताकि यह सिस्टम आपके हिंदी शब्दों को सही ढंग से पहचानकर अनुवाद कर सके।",
+    "original_transcription": "क्रिठया तोड़ा दीरे और स्पस्ट बोलें, ताकि यह सिस्तम आपके हिन्दी शब्डों को सही दंग से पहचान कर अनुवाद कर सके.",
+    "english_translation": "Break the word and speak plainly so that the system can correctly identify and translate your Hindi words.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_05",
+    "file": "hi_05.mp3",
+    "lang": "hi",
+    "duration_s": 8.23,
+    "reference_text": "कल शाम हम अस्पताल गए थे और डॉक्टर से मिलकर सभी मेडिकल जांच रिपोर्ट के बारे में विस्तार से बात की।",
+    "original_transcription": "कल शाम हम अस्पताल गये दे, और दोक्तर से मिलकर सबही मैटिकल जान्च्रिएपोट के भारे में विस्तार सी बात की",
+    "english_translation": "Last night we went to the hospital, and we met with Dokat and we discussed the details of the matter of the physical sanctuary.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_06",
+    "file": "hi_06.mp3",
+    "lang": "hi",
+    "duration_s": 8.4,
+    "reference_text": "मैं कल सुबह सात बजे की ट्रेन से दिल्ली जा रहा हूँ और इस सप्ताहांत अपने परिवार के साथ समय बिताऊँगा।",
+    "original_transcription": "मैं कल सुबह सात भजे की ट्रीन से दिल्ली जारा हूं और इस सबताहांत अपने परिवार के साथ समय भितांगा.",
+    "english_translation": "I am from Delhi Jarrah from the seven BJP train tomorrow morning and will spend time with my family this weekend.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_07",
+    "file": "hi_07.mp3",
+    "lang": "hi",
+    "duration_s": 9.6,
+    "reference_text": "आपके द्वारा बोले गए हिंदी वाक्यों को यह सॉफ्टवेयर पहले टेक्स्ट में बदलता है और फिर सही अंग्रेजी में अनुवाद करता है।",
+    "original_transcription": "अपके दवारा बोलेगय हिंदी वाख्यों को ये सुझ्त्ट्वेर पहले टैक्स्थ में बड़लता है, और फिर सही आंगरेजी मे. अनुमाद करता ہے.",
+    "english_translation": "Through its language, the software translates Hindi sentences first into text, and then into English. Supposedly.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_08",
+    "file": "hi_08.mp3",
+    "lang": "hi",
+    "duration_s": 9.5,
+    "reference_text": "जब दो लोग अलग-अलग भाषाओं में बात कर रहे हों, तो हेडफ़ोन का उपयोग करने से गूँज नहीं होती और आवाज़ साफ़ आती है।",
+    "original_transcription": "जब तो लोग अलक-लक भाशाव में बात कर रहे हूं, तु हैट्फोन का उप्योख करने से गुंज नहीं होती और आवाज साफ आती है.",
+    "english_translation": "When people are speaking in a very low tone, the sound of the phone is not echoed and the sound is clear.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_09",
+    "file": "hi_09.mp3",
+    "lang": "hi",
+    "duration_s": 8.98,
+    "reference_text": "नया माइक्रोफ़ोन जोड़ने के बाद कृपया सेटिंग्स पेज पर जाकर आवाज़ की संवेदनशीलता और स्तर की जांच कर लें।",
+    "original_transcription": "नया मिक्रोफों जोडने के बात क्रुप्या सेटिंच पेज पर जाकर आवास की समवेदन शिलता होर स्तर की जढचकर. ले.",
+    "english_translation": "The topic of adding new microphones is to go to the Krupya Settings page and to the housing level of the housing system. Take it.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_10",
+    "file": "hi_10.mp3",
+    "lang": "hi",
+    "duration_s": 9.82,
+    "reference_text": "इस सप्ताहांत होने वाली विज्ञान प्रदर्शनी में हमारे छात्र अपने बनाए हुए बहुभाषी वॉयस ट्रांसलेटर का प्रदर्शन करेंगे।",
+    "original_transcription": "इस सब्ताहांत हुनेवाली विग्यान प्रदर्षनी में हमारे चात्र अपने बनाई हूए भहुभाशी भोयस ट्रान्सलिटर का. परधर्सन करेंगे",
+    "english_translation": "In this Saturday - sunday science exhibition, our show was made by our own Bhabha Bhasi Voyesh Translator. They will persevere",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_11",
+    "file": "hi_11.mp3",
+    "lang": "hi",
+    "duration_s": 9.22,
+    "reference_text": "कृपया अपना पूरा नाम, फ़ोन नंबर और घर का पता धीरे से बताएं, ताकि मैं इसे सिस्टम में सही दर्ज कर सकूँ।",
+    "original_transcription": "क्रिठेया अपना पुरा नाम, फोंनमबर और गर का बता दीरे से बटाए, ताकि मैं इसे सिस्टम में सही दरज कर सकूँं.",
+    "english_translation": "Please type your full name, phonum and jar so I can correctly classify it in the system.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_12",
+    "file": "hi_12.mp3",
+    "lang": "hi",
+    "duration_s": 9.58,
+    "reference_text": "आज दोपहर तीन बजे के बाद तेज़ बारिश होने की संभावना है, इसलिए बाहर जाने वाले सभी लोग अपने साथ छाता रखें।",
+    "original_transcription": "आज दूपहर तीन बजे के बाड तेस भारिष होने की समभावना है इसल्ये भःर जानेवाले सभी लोग अपने सात चाता रक्ठें",
+    "english_translation": "Today, the 3 pm curfew is likely to be the same as the 30th so everyone who knows the curfew should put their seven hands in the air.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_13",
+    "file": "hi_13.mp3",
+    "lang": "hi",
+    "duration_s": 7.97,
+    "reference_text": "बैंक काउंटर से पैसे निकालने से पहले अपना पहचान पत्र और पासबुक सत्यापन के लिए तैयार रखें।",
+    "original_transcription": "बैंट काून्तर से पैसे निकालने सेवहले अपना पहचान पात्र, और पस्पुक सत्यापण के लिए तैयार रख हैं",
+    "english_translation": "Withdrawing money from the bank counter, he's got his identity and is ready for a papers check.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_14",
+    "file": "hi_14.mp3",
+    "lang": "hi",
+    "duration_s": 8.95,
+    "reference_text": "इस परीक्षण सेट में प्रत्येक हिंदी ऑडियो क्लिप सामान्य बोलचाल की गति से बोलने पर आठ से दस सेकंड की है।",
+    "original_transcription": "इस परीक्षन सेख में प्रतिक हिन्दी अड्यो कलिः सामान्या बूल्चाल की गती से भुलनी प़ आत से से कंट की, है!",
+    "english_translation": "In this test, the average speed of the sound is the speed of the sound.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_15",
+    "file": "hi_15.mp3",
+    "lang": "hi",
+    "duration_s": 8.76,
+    "reference_text": "सभी छात्रों को अपनी अंतिम वर्ष की प्रोजेक्ट रिपोर्ट शुक्रवार शाम पाँच बजे तक विभाग में जमा करनी होगी।",
+    "original_transcription": "सबही चात्रों को अपनी अन्तिम वर्षकी प्रुजेक्ट्रिएपोट, शुक्रवार शाम पाच भजग तक विभाग में जमा करनी. होगी.",
+    "english_translation": "All the papers must be submitted to the Department by Friday evening at 5 pm. I will.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_16",
+    "file": "hi_16.mp3",
+    "lang": "hi",
+    "duration_s": 8.11,
+    "reference_text": "प्लेटफ़ॉर्म नंबर चार पर आने वाली एक्सप्रेस ट्रेन भारी बारिश के कारण बीस मिनट की देरी से चल रही है।",
+    "original_transcription": "प्लेट्फोरन नमब चार पर आनेवाली एकस्प्रस ट्रेन भारी भबारिश के कारन, बीस मिनत की देरी से चल रही है.",
+    "english_translation": "The express train arriving at Platforn Namb 4 is running 20 minutes late due to heavy rain.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_17",
+    "file": "hi_17.mp3",
+    "lang": "hi",
+    "duration_s": 9.96,
+    "reference_text": "बातचीत पूरी होने के बाद आप पूरे संवाद को टेक्स्ट फ़ाइल या पीडीएफ रिपोर्ट के रूप में अपने कंप्यूटर में सेव कर सकते हैं।",
+    "original_transcription": "बाद्चीत पूरी हुने के बआद अप पोडे समवाध को तैकस्ट्फाई यह पीदियख रिपोत केरूप में अने खम्पुटर मेरे सेव कर सकते हैं",
+    "english_translation": "After the conversation is complete, the computer can save me this as a random report.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_18",
+    "file": "hi_18.mp3",
+    "lang": "hi",
+    "duration_s": 8.98,
+    "reference_text": "यदि कमरे में पंखे का शोर अधिक है, तो माइक्रोफ़ोन के पास बैठकर बोलने से शब्द बहुत साफ़ रिकॉर्ड होते हैं।",
+    "original_transcription": "यदी कम्रे में पन्के का शूर अदिक है, तो मीक्रोफों के पास बैतकर भोलने से शब्द बहुत साफ रिकोड होते है.",
+    "english_translation": "If the room has a loud accent of pancake, the microphones have very clear recording of the words.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_19",
+    "file": "hi_19.mp3",
+    "lang": "hi",
+    "duration_s": 8.59,
+    "reference_text": "छोटे मॉडल की तुलना में मध्यम आकार का मॉडल हिंदी शब्दों और नामों को अधिक सटीकता के साथ पहचानता है।",
+    "original_transcription": "चोते मुडल की तुनामे मद्यम अकार का मौडل हिंदी शब्दों और नामों को अदिक सटिक्ता के साथ पहचानता है",
+    "english_translation": "The Maudal of Chhote Mudal, Tuname Madhyam Aakar, identifies Hindi words and names with adhic sutitta.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_20",
+    "file": "hi_20.mp3",
+    "lang": "hi",
+    "duration_s": 9.65,
+    "reference_text": "ग्रामीण क्षेत्रों के क्लीनिकों में इंटरनेट न होने पर डॉक्टरों को मरीजों से बात करने में यह ऑफलाइन टूल बहुत मदद करेगा।",
+    "original_transcription": "ग्रामीन कशेत्रोंके क्लीनिको में अंटरनेत नहुने पर दोक्तरोँ को मरीजो से बात करनے मे यै हो अफलाईन. तूल बहूत मदध करेगा.",
+    "english_translation": "If the clinic is not online, the doctors can talk to patients offline. You'll help me a lot.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_21",
+    "file": "hi_21.mp3",
+    "lang": "hi",
+    "duration_s": 8.64,
+    "reference_text": "आज सुबह नाश्ते में हमने गरमागरम इडली, डोसा और सांभर बनाया और पूरे परिवार ने साथ बैठकर खाया।",
+    "original_transcription": "आज सुबह नाश्ते में हमने गर्मागरम इदली, डोसा वर सामभर बनाया और पूरे परिवारने साथ बैट कर खायا.",
+    "english_translation": "This morning, we had a hot breakfast and had a bat-eat with the whole family.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_22",
+    "file": "hi_22.mp3",
+    "lang": "hi",
+    "duration_s": 9.91,
+    "reference_text": "जैसे ही आप कोई ऑडियो फ़ाइल अपलोड करेंगे, सिस्टम उसमें बोली गई बातों का विश्लेषण करके अंग्रेजी अनुवाद दिखा देगा।",
+    "original_transcription": "जैसे ही आप कोई अडियो फाल उप्लूट करेंगे सिस्तम उस में बोली गईबातों का विष्लेशन करके, अंएजी अनुवाद दिखा देख़ा",
+    "english_translation": "As soon as you delete an audio error, the system dissolves the words in it, and the Aage translation appears.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_23",
+    "file": "hi_23.mp3",
+    "lang": "hi",
+    "duration_s": 9.6,
+    "reference_text": "अगले महीने से हमारी कंपनी हिंदी, तमिल, तेलुगु, मलयालम और अंग्रेजी में भी ग्राहक सहायता सेवा शुरू करेगी।",
+    "original_transcription": "अग्ले महीने से हमारी कंपनी हिंदी, तमिल, टेलुगु, मल्यालम और अंगरेजी मे भी ग्राहक सहाएता सेवा शिरू करे लिएगी.",
+    "english_translation": "From next month, our company will also launch customer support services in Hindi, Tamil, Telugu, Malayalam and English.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_24",
+    "file": "hi_24.mp3",
+    "lang": "hi",
+    "duration_s": 8.11,
+    "reference_text": "कोड में बदलाव करने के बाद बैकएंड सर्वर को रीस्टार्ट करने पर ही सभी नए सुधार तुरंत लागू होते हैं।",
+    "original_transcription": "कोड में बदलाव करने केबाद बैकिन सवः को रीस्तार्ट करणे पर ही सभी नहीं सुधार तुरन्त लागू होते है.",
+    "english_translation": "Not all the corrections are immediately applicable when restarting Backup Software after modifying the code.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_25",
+    "file": "hi_25.mp3",
+    "lang": "hi",
+    "duration_s": 9.53,
+    "reference_text": "कंप्यूटर की मेमोरी बचाने के लिए जो मॉडल उपयोग में नहीं हैं उन्हें मेमोरी से हटाकर प्रदर्शन को तेज़ रखा जाता है।",
+    "original_transcription": "कमपूटा की मैमरी बचाने के लिए जो मोडल उप्योग में नहीं है, उनहे मैंमरिसे हताकर प्रदरशन को तेज रख्खा जाता है.",
+    "english_translation": "To save memory of the child, the presentation is kept fast by hitting the models that are not in use.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_26",
+    "file": "hi_26.mp3",
+    "lang": "hi",
+    "duration_s": 9.26,
+    "reference_text": "आवाज़ को साफ़ रखने और कटने से बचाने के लिए सेटिंग्स में माइक्रोफ़ोन गेन को एक पर रखना सबसे अच्छा रहता है।",
+    "original_transcription": "अवास को साफ रक्ने वर कतने से बचाने के यह सीटिंज में मैंक्रौफों गेन को एक पर रखना सब सेईच्या रहता है",
+    "english_translation": "It is always convenient to keep the McRow's gains on one in this seating to keep the house clean and safe from the clutter.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_27",
+    "file": "hi_27.mp3",
+    "lang": "hi",
+    "duration_s": 9.38,
+    "reference_text": "हमारी टीम पाँच भाषाओं में तीस-तीस ऑडियो फ़ाइलों पर गति और सटीकता का विस्तृत बेंचमार्क परीक्षण कर रही है।",
+    "original_transcription": "हमारी team पाच भ्हाशाव में 30-30 अडियो फालों पर गती और सतिक्ता का विस्त्रत बैन्च्माक पडीखषन कर. रही है.",
+    "english_translation": "Our team has been able to detect the speed and accuracy of 30 - 30 audio files in five phases. I'm going.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_28",
+    "file": "hi_28.mp3",
+    "lang": "hi",
+    "duration_s": 8.38,
+    "reference_text": "दो लोगों के एक साथ बोलने के बजाय बारी-बारी से बोलने पर अनुवाद की गुणवत्ता और भी बेहतर हो जाती है।",
+    "original_transcription": "तो लोगों के एक सात बूलने केबजाई, बारी-बा़ी से बोलनिः पर अनुवाद की गुन्वत्ता और भी बहतर हो जाती है.",
+    "english_translation": "So a seven-speed manual, one after another, but the quality of translation gets even better.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_29",
+    "file": "hi_29.mp3",
+    "lang": "hi",
+    "duration_s": 8.47,
+    "reference_text": "पुस्तक मेले में कई नए हिंदी उपन्यास और तकनीकी विज्ञान की किताबें उचित मूल्य पर उपलब्ध कराई गई हैं।",
+    "original_transcription": "पुस्तक मेले में कई नहीं इंदी उपन्यास और तकनी की विग्यन की किताभे उچितमूलिया पर उplabd कराए गई है.",
+    "english_translation": "Many non - Indian novels and technical books of Vigan have been exhibited at the Book Fair.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "hi_30",
+    "file": "hi_30.mp3",
+    "lang": "hi",
+    "duration_s": 9.5,
+    "reference_text": "सभी परीक्षण पूरे होने के बाद हम पूरे आंकड़ों की तुलना करके ग्राहक को सबसे उपयुक्त मॉडल की सलाह दे सकते हैं।",
+    "original_transcription": "सबही परिक्षन पूरे होने के बाद हम पोरे आख़ों की तुल्ना करके ग्राहक को सथसे उप्युक्त मौडल की सलाजदे. सकते है!",
+    "english_translation": "After all the tests are completed, we compare the samples with the samples of the same model. I can!",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ml_01",
+    "file": "ml_01.mp3",
+    "lang": "ml",
+    "duration_s": 8.76,
+    "reference_text": "നമസ്കാരം, എന്റെ പേര് അരുൺ എന്നാണ്, ഞാൻ കൊച്ചിയിലെ ഒരു സാങ്കേതിക സ്ഥാപനത്തിൽ സോഫ്റ്റ്‌വെയർ എഞ്ചിനീയറായി ജോലി ചെയ്യുന്നു.",
+    "original_transcription": "NAMASKARAM, ENDE PAERU AARUN ENNALNA, NYAN KOCHILE UR U SANGEDHIKASTHÁPANATHIL SOFTWARE ENGINEER AI JOALI CHEYENU.",
+    "english_translation": "Greetings! My name is Arun Enna. I am a software engineer at Kochi's company.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_02",
+    "file": "ml_02.mp3",
+    "lang": "ml",
+    "duration_s": 8.23,
+    "reference_text": "നാളെ രാവിലെ പത്ത് മണിക്ക് നമ്മുടെ പുതിയ പ്രോജക്റ്റിനെക്കുറിച്ച് പ്രധാനപ്പെട്ട മീറ്റിംഗ് ഉള്ളതിനാൽ എല്ലാവരും കൃത്യസമയത്ത് എത്തണം.",
+    "original_transcription": "नाले रावेले 10 मनिके नम्वुदे पूछेक्तने कुरचे फ्रधानप्यट मीटिंगूलतिनाल एलाशवरुम क्रित्ति समयते अत्ठनम",
+    "english_translation": "On the 10 o'clock tomorrow morning, when we have a meeting about our new project, everyone should arrive at Christmas time.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_03",
+    "file": "ml_03.mp3",
+    "lang": "ml",
+    "duration_s": 8.66,
+    "reference_text": "ഈ ഓഫ്‌ലൈൻ വിവർത്തന സംവിധാനം ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ലാതെ തന്നെ നിങ്ങളുടെ കമ്പ്യൂട്ടറിൽ വേഗത്തിലും സുരക്ഷിതമായും പ്രവർത്തിക്കുന്നു.",
+    "original_transcription": "इोट्लाई विवर्तन सम्विதानम यंटरनेट कुनक्ष्यन इलाते तने निक्नोग दे कॉमपुट़र लेएकतिलूम सुरक्सिधम आयम प्रवशिकिनू",
+    "english_translation": "The internet connection of this offline communication is not available on your computer. It is being used as a protection.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_04",
+    "file": "ml_04.mp3",
+    "lang": "ml",
+    "duration_s": 8.35,
+    "reference_text": "ദയവായി അല്പം പതുക്കെയും വ്യക്തമായും സംസാരിക്കുക, എങ്കിലേ കമ്പ്യൂട്ടറിന് നിങ്ങളുടെ മലയാളം വാക്കുകൾ കൃത്യമായി മനസ്സിലാകൂ.",
+    "original_transcription": "Daya vayi alpam padukkayam vektamayim samsarikyuga. Engilay computerinan nigeluda malayalam vaku kal krithyamayi manasilagu.",
+    "english_translation": "Please talk to me as a person and a little bit more. I will make sure that you understand the words of your computer.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_05",
+    "file": "ml_05.mp3",
+    "lang": "ml",
+    "duration_s": 7.8,
+    "reference_text": "ഇന്നലെ വൈകുന്നേരം ഞങ്ങൾ ആശുപത്രിയിൽ പോയി ഡോക്ടറെ കണ്ട് പരിശോധനാ ഫലങ്ങളെക്കുറിച്ച് വിശദമായി സംസാരിച്ചു.",
+    "original_transcription": "इनले वाएकु नेरम निंगां़ाश्पत्री लिए दोक्तर कंडद परिषोदना फलंखले कृच्छदम है। समसारिっちゃ।",
+    "english_translation": "We went to the hospital yesterday and saw a doctor and tested it. We talked.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_06",
+    "file": "ml_06.mp3",
+    "lang": "ml",
+    "duration_s": 8.14,
+    "reference_text": "ഞാൻ നാളെ രാവിലെ ഏഴ് മണിക്കുള്ള ട്രെയിനിൽ തിരുവനന്തപുരത്തേക്ക് പോയി കുടുംബത്തോടൊപ്പം വാരാന്ത്യം ചെലവഴിക്കാൻ പോകുകയാണ്.",
+    "original_transcription": "Njan naal ravi le 7 manikul la train il tiruvannanda burathekku pui kudumbuthoduppam varanthiyam. Chella valikan pōkukai ana.",
+    "english_translation": "I went to Tiruvannanda for 7 hours in the morning and came back with my family. It is a good idea to go to Chela.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_07",
+    "file": "ml_07.mp3",
+    "lang": "ml",
+    "duration_s": 8.81,
+    "reference_text": "നിങ്ങൾ പറയുന്ന മലയാളം വാചകങ്ങൾ ഈ സോഫ്റ്റ്‌വെയർ ആദ്യം എഴുത്തായി മാറ്റുകയും തുടർന്ന് ഇംഗ്ലീഷിലേക്ക് വിവർത്തനം ചെയ്യുകയും ചെയ്യുന്നു.",
+    "original_transcription": "निंगल परेझना मलयालम वाचकंख क्यों यी सोफ्तिवेर आद्यम ऐस्ताई मात्तुकें तुदरना इंक्लिष्षे लेके वीवर्तनम चैयूगें।",
+    "english_translation": "The Malayalam reading is the first to be written in English. It's also done by Vivarthanam.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_08",
+    "file": "ml_08.mp3",
+    "lang": "ml",
+    "duration_s": 7.73,
+    "reference_text": "ഓഫീസിൽ രണ്ട് പേർ വ്യത്യസ്ത ഭാഷകളിൽ സംസാരിക്കുമ്പോൾ ഹെഡ്‌ഫോൺ ഉപയോഗിച്ചാൽ ശബ്ദം വളരെ വ്യക്തമായി കേൾക്കാം.",
+    "original_transcription": "अपार्विस में रेन्द पेर वेतिस्त बाश़गल लिए सम्सारी किम भोल हेट्फूल उब्योगिचाल शबदम वलरे विक्तम है, के ल्खाम.",
+    "english_translation": "When you talk to two different languages in the office, the speaker's voice becomes very different when using headphones. Listen!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_09",
+    "file": "ml_09.mp3",
+    "lang": "ml",
+    "duration_s": 7.97,
+    "reference_text": "പുതിയ മൈക്രോഫോൺ കമ്പ്യൂട്ടറിൽ ഘടിപ്പിച്ച ശേഷം സെറ്റിംഗ്സ് പേജിൽ പോയി ശബ്ദത്തിന്റെ അളവ് ശരിയാണോ എന്ന് പരിശോധിക്കുക.",
+    "original_transcription": "Pudhiya microphone, computeril gadupiche shesham settings page il poi shabdathin di aalavashiri anu. Enna parishodhiku ka.",
+    "english_translation": "After the new microphone is installed in the computer, it will go to the settings page and the sound quality of the voice will be correct. Check it out!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_10",
+    "file": "ml_10.mp3",
+    "lang": "ml",
+    "duration_s": 8.3,
+    "reference_text": "ഈ വാരാന്ത്യത്തിൽ നടക്കുന്ന ശാസ്ത്ര പ്രദർശനത്തിൽ ഞങ്ങളുടെ വിദ്യാർത്ഥികൾ നിർമ്മിച്ച ബഹുഭാഷാ വിവർത്തന ആപ്പ് അവതരിപ്പിക്കും.",
+    "original_transcription": "इवारान्तिये नदकुन शास्ट्र प्रदर्ष्यने तो जंगलूए विद्यार्ती कल नमिच बहुभाशा वीवर्த्तना आप अवदे रिपिकूम",
+    "english_translation": "We are proud to be part of the Shastra Pradarshan which is held in this tradition. App will be available soon.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_11",
+    "file": "ml_11.mp3",
+    "lang": "ml",
+    "duration_s": 7.56,
+    "reference_text": "ദയവായി നിങ്ങളുടെ പേരും ഫോൺ നമ്പറും വിലാസവും വ്യക്തമായി പറയുക, ഞാൻ അത് കൃത്യമായി രേഖപ്പെടുത്തി വയ്ക്കാം.",
+    "original_transcription": "Daya vaayi, nígelu da peerum phon numberum vilasvam vithamai parayukha. Nyaan adhu krithymaai reekap idhuthi vekkhyam.",
+    "english_translation": "Please tell me your name, phone number, address and number. I will keep it as a personal record.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_12",
+    "file": "ml_12.mp3",
+    "lang": "ml",
+    "duration_s": 7.82,
+    "reference_text": "ഇന്ന് ഉച്ചയ്ക്ക് മൂന്ന് മണിക്ക് ശേഷം ശക്തമായ മഴയ്ക്ക് സാധ്യതയുള്ളതിനാൽ പുറത്തുപോകുന്നവർ കുട കരുതുന്നത് നല്ലതാണ്.",
+    "original_transcription": "इन्हुचे के मुना मनिके सेशम शक्तमाय मलेके नादिदे योंगन लपूरत बोग नवर कुता, करूदन देनलगदाना.",
+    "english_translation": "Today, after 3 o'clock in the morning, those who are able to go out of the house with strong rain should be careful. The wetness is good.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_13",
+    "file": "ml_13.mp3",
+    "lang": "ml",
+    "duration_s": 7.39,
+    "reference_text": "ബാങ്കിൽ നിന്ന് പണം പിൻവലിക്കുന്നതിന് മുൻപ് നിങ്ങളുടെ തിരിച്ചറിയൽ കാർഡും പാസ്ബുക്കും കൗണ്ടറിൽ കാണിക്കേണ്ടതാണ്.",
+    "original_transcription": "बांकिल निन्द पनम पिनवेलिक नतने मुझब, नीकोड़ तिरिच्यरेल कार्टूं पास्भूकुम काअवन्रिल। कानिक्केंट थाना।",
+    "english_translation": "Before paying from the bank, you have to show your card and passbook in the counter.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_14",
+    "file": "ml_14.mp3",
+    "lang": "ml",
+    "duration_s": 9.36,
+    "reference_text": "ഈ പരീക്ഷണത്തിലുള്ള ഓരോ മലയാളം ഓഡിയോ ഫയലും സാധാരണ സംസാര വേഗതയിൽ എട്ട് മുതൽ പത്ത് സെക്കൻഡ് വരെ ദൈർഘ്യമുള്ളതാണ്.",
+    "original_transcription": "इपरीक्षनत्तिल। अरो मलयालम अदियो फायल॥ सादारन समसर वेगधे लिए टुमुदल पत्च्कंद वरे दाईर्ग्यम उलगताना",
+    "english_translation": "Each Malayalam audio file in this test will reach 8 to 10 seconds in a normal conversation speed. It is very powerful.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_15",
+    "file": "ml_15.mp3",
+    "lang": "ml",
+    "duration_s": 8.23,
+    "reference_text": "എല്ലാ വിദ്യാർത്ഥികളും തങ്ങളുടെ അവസാന വർഷ പ്രോജക്റ്റ് റിപ്പോർട്ട് വെള്ളിയാഴ്ച വൈകുന്നേരം അഞ്ച് മണിക്ക് മുൻപായി സമർപ്പിക്കണം.",
+    "original_transcription": "All the different types of your project report should be published by 5 o'clock in advance.",
+    "english_translation": "The project report will be published by your next year. You should submit it before 3pm.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_16",
+    "file": "ml_16.mp3",
+    "lang": "ml",
+    "duration_s": 7.3,
+    "reference_text": "നാലാമത്തെ പ്ലാറ്റ്‌ഫോമിൽ എത്തേണ്ട എക്സ്പ്രസ് ട്രെയിൻ കനത്ത മഴ കാരണം ഇരുപത് മിനിറ്റ് വൈകിയാണ് ഓടുന്നത്.",
+    "original_transcription": "नालामत्य प्लट्फो मिल एक्स्ठर्से त्रैं कनत्त मलग कारनम इरुपत मिनित्च वाईकी आना. अद उन द़ू.",
+    "english_translation": "The train reached the platform on the 4th floor is due to rain for 20 minutes. That's enough!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_17",
+    "file": "ml_17.mp3",
+    "lang": "ml",
+    "duration_s": 8.45,
+    "reference_text": "സംഭാഷണം പൂർത്തിയായ ശേഷം ആ വിവരങ്ങൾ മുഴുവൻ ടെക്സ്റ്റ് ഫയലായോ പിഡിഎഫ് ആയോ നിങ്ങളുടെ കമ്പ്യൂട്ടറിൽ സേവ് ചെയ്യാം.",
+    "original_transcription": "Sambhashanam purthiyaayi shesham aavivarangal muluven text file ayo pdf ayo niludhu computeril. Savu cheyaam",
+    "english_translation": "After completion, you can save all those files in your computer via the IOPDF file.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_18",
+    "file": "ml_18.mp3",
+    "lang": "ml",
+    "duration_s": 8.21,
+    "reference_text": "മുറിയിൽ ഫാനിന്റെ ശബ്ദം കൂടുതലാണെങ്കിൽ മൈക്രോഫോണിന് അടുത്തിരുന്ന് സംസാരിക്കുമ്പോൾ വാക്കുകൾ വളരെ വ്യക്തമായി റെക്കോർഡ് ആകും.",
+    "original_transcription": "༼༽༶༲༱༳༾༵༿༰ༀ༸༭༤༥༜༪༦༨༯༴༎༘༻༮༹༅༙༺༕༇།༈༉་༔༄༂༆༁༊༝༃༌༓༗༚༟༏༒༑༐༖༠༣༛༫༩༞༡༧�",
+    "english_translation": "If the sound of a fan is more, then the words will be very loud when you talk to the microphone. It will become a record.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_19",
+    "file": "ml_19.mp3",
+    "lang": "ml",
+    "duration_s": 8.33,
+    "reference_text": "ചെറിയ മോഡലിനേക്കാൾ വലിയ മോഡലുകൾ മലയാളം വാക്കുകൾ കൂടുതൽ കൃത്യതയോടെയും തെറ്റുകളില്ലാതെയും തിരിച്ചറിയാൻ സഹായിക്കുന്നു.",
+    "original_transcription": "च्रिया मुडलिने काल वलिय मौडلुकों माल्यालम वाखूकोल कुत्दल क्रत्यते योडीं तेट्धूगल रहादेु। तिरिच्चरयां सहायकिनो।",
+    "english_translation": "There are no mistakes in helping small and big models with the help of the word Malayalam. Help them to return.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_20",
+    "file": "ml_20.mp3",
+    "lang": "ml",
+    "duration_s": 8.45,
+    "reference_text": "ഗ്രാമപ്രദേശങ്ങളിലെ ക്ലിനിക്കുകളിൽ ഇന്റർനെറ്റ് ഇല്ലാത്ത സമയത്ത് രോഗികളുമായി സംസാരിക്കാൻ ഈ ഓഫ്‌ലൈൻ ടൂൾ വളരെ പ്രയോജനപ്പെടും.",
+    "original_transcription": "द्रामप्रुतेशंगलिए क्लिनिक्कुक्यलिं इंट्रनेट यह अत समयते रोगिग़ु मैं समसारिक नी अफ्लाईं तूल वालरे प्योजिन अ पेडुम",
+    "english_translation": "You can talk to the patients during the absence of the internet in clinics and in villages. The tool will be very useful.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_21",
+    "file": "ml_21.mp3",
+    "lang": "ml",
+    "duration_s": 8.54,
+    "reference_text": "ഇന്ന് രാവിലെ പ്രാതലിനായി ഇഡ്ഡലിയും ദോശയും ചൂടുള്ള സാമ്പാറും തയ്യാറാക്കി എല്ലാവരും ഒരുമിച്ചിരുന്ന് സന്തോഷത്തോടെ കഴിച്ചു.",
+    "original_transcription": "In the morning, they prepared all the food and drinks that were ready to be served. They ate happily.",
+    "english_translation": "Today morning, everyone was together to prepare food for the night and prepare hot dosa and idli for the day. Have a happy day!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_22",
+    "file": "ml_22.mp3",
+    "lang": "ml",
+    "duration_s": 8.57,
+    "reference_text": "നിങ്ങൾ ഒരു ഓഡിയോ ഫയൽ അപ്‌ലോഡ് ചെയ്താൽ ഉടൻ തന്നെ അതിലെ സംസാരം വിശകലനം ചെയ്ത് ഇംഗ്ലീഷ് വിവർത്തനം സ്ക്രീനിൽ കാണിക്കും.",
+    "original_transcription": "निंग्ल और अडियो प्यल आप्लूँड चेदाल उडन तने अतले समसार हम विषकलनम चैद, इंख्लीश्ष्विर्ठनम. श्क्रीनिल कानिक्कुम.",
+    "english_translation": "If you upload an audio file, the English translation will be shown in the video. The screen will show.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_23",
+    "file": "ml_23.mp3",
+    "lang": "ml",
+    "duration_s": 9.55,
+    "reference_text": "അടുത്ത മാസം മുതൽ ഞങ്ങളുടെ സ്ഥാപനത്തിൽ മലയാളം, തമിഴ്, തെലുങ്ക്, ഹിന്ദി എന്നീ ഭാഷകളിലും ഉപഭോക്തൃ സേവനം ലഭ്യമാകും.",
+    "original_transcription": "अदित्त मासम मुदल नहींकोडे स्थापनत्ये लमाले आलम, ताम्य, खेलूंग, हिंदी यन्नी बाशव कल लूपबोक्तर सेवनम लभ्यमागु।",
+    "english_translation": "In the next month, we will be able to use the language of Tamil, Telugu, Hindi and other languages.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_24",
+    "file": "ml_24.mp3",
+    "lang": "ml",
+    "duration_s": 8.18,
+    "reference_text": "സോഫ്റ്റ്‌വെയറിൽ മാറ്റങ്ങൾ വരുത്തിയ ശേഷം ബാക്ക്എൻഡ് സെർവർ റീസ്റ്റാർട്ട് ചെയ്താൽ മാത്രമേ പുതിയ സൗകര്യങ്ങൾ പ്രവർത്തിക്കുകയുള്ളൂ.",
+    "original_transcription": "Software ੍ੇ੆ੁੋ੊ੂੀੈ੎੄੉੃੅੔ੑ੓੝੕ਗ਼ੜ੐ੌ੏੘ੱ੭੥੒੻੽੪੸੮੤ੰ੨੺੾੿੼੦੹ੲ੯ੳੵ੶੧੷ੴ੡੠੢੣੫ਫ਼੩੟੬੖ਖ਼੗ਜ਼�",
+    "english_translation": "After the changes in software are made, it is new only if you restart the backend server. The users will be able to access it.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_25",
+    "file": "ml_25.mp3",
+    "lang": "ml",
+    "duration_s": 7.82,
+    "reference_text": "കമ്പ്യൂട്ടറിന്റെ മെമ്മറി ലാഭിക്കുന്നതിനായി ഉപയോഗിക്കാത്ത പഴയ മോഡലുകൾ തനിയെ മെമ്മറിയിൽ നിന്ന് നീക്കം ചെയ്യപ്പെടുന്നുണ്ട്.",
+    "original_transcription": "KOMPUTERINTE MEMORY LABIKUNNADINAYU PAYAYA MODELUGAL THANIYA MEMORYILNANDINEEKAM CHEYAPEDUNNDU",
+    "english_translation": "The old models that were not used to get the memory of computers stand alone in memory. They are always there.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_26",
+    "file": "ml_26.mp3",
+    "lang": "ml",
+    "duration_s": 7.13,
+    "reference_text": "ശബ്ദം വ്യക്തമായി ലഭിക്കാൻ സെറ്റിംഗ്സിലെ മൈക്രോഫോൺ ഗെയിൻ ഒന്നിൽ തന്നെ നിലനിർത്തുന്നതാണ് എപ്പോഴും ഉചിതം.",
+    "original_transcription": "शब्दम वेत्तमाई लबिकन सेटिंकसले मैक्रोफों गेईन उन्निल तने निलनिजनतनदान है पोलुम. उचिदं!",
+    "english_translation": "The microphone gain in the settings is always stopped by itself. Good.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_27",
+    "file": "ml_27.mp3",
+    "lang": "ml",
+    "duration_s": 9.0,
+    "reference_text": "ഞങ്ങളുടെ ഗവേഷണ സംഘം അഞ്ച് ഭാഷകളിലായി മുപ്പത് ഓഡിയോ ക്ലിപ്പുകൾ ഉപയോഗിച്ച് വേഗതയും കൃത്യതയും പരിശോധിച്ചു കൊണ്ടിരിക്കുകയാണ്.",
+    "original_transcription": "Njammaludi gaveshana sangam 5 pashakalilayi 30 odiyo klipukul upikichhe vegadayim krithyadayum, pārishodichu kondirikkuki anan.",
+    "english_translation": "We have been using 30 audio clips in 5 words along with our Gavesh. We are doing a test and we will keep on doing it.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_28",
+    "file": "ml_28.mp3",
+    "lang": "ml",
+    "duration_s": 8.54,
+    "reference_text": "രണ്ട് പേർ ഒരേ സമയം സംസാരിക്കാതെ ഒരാൾ പറഞ്ഞു തീർന്ന ശേഷം അടുത്തയാൾ സംസാരിച്ചാൽ വിവർത്തനം കൂടുതൽ നന്നായിരിക്കും.",
+    "original_transcription": "रेंद पेर उरे समयम समसारिक आदे उळाल परन्झुतिरना शेशम अडुठ याल समسारी चल विवरतनम कोडदल. नन्ना ही रिकुम.",
+    "english_translation": "Both of you should not talk at the same time. After one person says, the next person will talk more. It will be good.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_29",
+    "file": "ml_29.mp3",
+    "lang": "ml",
+    "duration_s": 8.23,
+    "reference_text": "പുസ്തക മേളയിൽ നിരവധി പുതിയ മലയാളം നോവലുകളും ശാസ്ത്ര സാങ്കേതിക പുസ്തകങ്ങളും വിലക്കുറവിൽ ലഭ്യമാക്കിയിട്ടുണ്ട്.",
+    "original_transcription": "पुस्तगम येल निरवादी पोदिया मालयालं नोवलुगलं सास्ट्र सांखेद्गग पุस्תखंगंडं भी लेकुरओविल् लब्यमा के तुन्द",
+    "english_translation": "There are more than 20 new books on books and books about science and science.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ml_30",
+    "file": "ml_30.mp3",
+    "lang": "ml",
+    "duration_s": 8.18,
+    "reference_text": "ഈ പരിശോധനകൾ പൂർത്തിയായ ശേഷം എല്ലാ ഫലങ്ങളും ഒരു പട്ടികയാക്കി ക്ലയന്റിന് മുന്നിൽ വ്യക്തമായി അവതരിപ്പിക്കാവുന്നതാണ്.",
+    "original_transcription": "इपरिशोदने कल पूर्तियाई सेशम एला फलंगल मुरु पट्टिकय अखी, ौगी, ॐक्ताम है। आवदर इस्पिक आ वुन्धाना।",
+    "english_translation": "After these tests were completed, all the parts were placed in front of a plate. That's how it was done.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "ta_01",
+    "file": "ta_01.mp3",
+    "lang": "ta",
+    "duration_s": 10.58,
+    "reference_text": "வணக்கம், என் பெயர் சுகுமாரன், நான் சென்னை எஸ்ஆர்எம் கல்லூரியில் கணினி அறிவியல் மூன்றாம் ஆண்டு படித்துக் கொண்டிருக்கிறேன்.",
+    "original_transcription": "வணக்கம், என் பெயர் சுக் குமாறன் நான் சென்னை ஏசாரியம் கல்லூரில் கணினி அறிவியல் மூன்றம் ஆண்டு படித்துகொண்றிருகிறேன்.",
+    "english_translation": "Hello, my name is Suk Kumaran I am a third year computer science student at Esarium College, Chennai.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_02",
+    "file": "ta_02.mp3",
+    "lang": "ta",
+    "duration_s": 11.42,
+    "reference_text": "நாளை காலை பத்து மணிக்கு நமது புதிய திட்டம் குறித்து முக்கியமான ஆலோசனைக் கூட்டம் நடைபெற உள்ளதால் அனைவரும் தவறாமல் கலந்து கொள்ளுங்கள்.",
+    "original_transcription": "நாளைக் காலை பத்து மணிக்கு நமது புதிய திட்டம் குறித் து முக்ஞியமான அலோசனைகூட்ம் நடைப்பிரு உள்ளதால், அனைவரும் தவறாமல் கலந்திகொள்ங்கள்.",
+    "english_translation": "We will be meeting regularly as our new agenda is in progress at 10:00 am tomorrow.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_03",
+    "file": "ta_03.mp3",
+    "lang": "ta",
+    "duration_s": 10.39,
+    "reference_text": "இந்த ஆஃப்லைன் மொழிபெயர்ப்பு மென்பொருள் இணைய இணைப்பு இல்லாமலேயே உங்கள் கணினியில் பாதுகாப்பாகவும் வேகமாகவும் வேலை செய்கிறது.",
+    "original_transcription": "இந்த அவலையின் மொழிப்பு மென் பொருள் இனையை இனெப்பட் இல்லாமலேயே உங்கள் கணினியில் பாதுகாப் பகவும், வேகமாகவோம் வேலை செய்கிறது.",
+    "english_translation": "This is a simple translation tool that works on your computer without input.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_04",
+    "file": "ta_04.mp3",
+    "lang": "ta",
+    "duration_s": 10.87,
+    "reference_text": "தயவுசெய்து சற்று மெதுவாகவும் தெளிவாகவும் பேசுங்கள், அப்போதுதான் கணினி உங்கள் தமிழ் வார்த்தைகளைச் சரியாகப் புரிந்து கொண்டு மொழிபெயர்க்கும்.",
+    "original_transcription": "டையவு செய்து சரு மிதுவாகவும் தெளிவாகவும், பேசுங்கள். அப்போது தான் கணினீ உங்கு தமிழ் வார்த்தைகளை சரியாகப் புரிந்திக்கொண்டு முழிப்பட்டி இருக் கொண்.",
+    "english_translation": "Dive and speak softly and clearly. It was then that the computer started to understand Tamil words correctly and it was turned on.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_05",
+    "file": "ta_05.mp3",
+    "lang": "ta",
+    "duration_s": 10.06,
+    "reference_text": "நேற்று மாலை நாங்கள் மருத்துவமனைக்குச் சென்று மருத்துவரைச் சந்தித்து உடல்நலப் பரிசோதனை முடிவுகளைப் பற்றி விரிவாகப் பேசினோம்.",
+    "original_transcription": "நேற்று மாலை நாங்கள் மருத்துவமனைக்கு சென்ற், மரித்வரைச் சந்திது, உடல் நல பரிசோதனை முடிவுகளைப் வட்டி விரிவாகப் பேசினோம்.",
+    "english_translation": "Last night we went to the hospital and met the deceased and discussed the results of the medical examination in detail.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_06",
+    "file": "ta_06.mp3",
+    "lang": "ta",
+    "duration_s": 10.42,
+    "reference_text": "நான் நாளை காலை ஏழு மணி ரயிலில் மதுரைக்குப் புறப்பட்டுச் சென்று என் குடும்பத்தினருடன் வார இறுதி நாட்களைக் கழிக்கப் போகிறேன்.",
+    "original_transcription": "நான் நாளைக் காலை 7 மணி ரயிலில் மதுரிக்குப் புறப்பட்டு சென்று என் குழும்பத்தினருடன் வாரை இருதுவி. நாட்களைகிகக்களிகப்போகிறேன்.",
+    "english_translation": "I will leave for Maduri tomorrow morning by train at 7 am and spend the week with my wife. I'm going to make the days better.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_07",
+    "file": "ta_07.mp3",
+    "lang": "ta",
+    "duration_s": 10.68,
+    "reference_text": "நீங்கள் பேசும் தமிழ் வாக்கியங்களை இந்த அமைப்பு முதலில் எழுத்தாக மாற்றி, அதன் பிறகு ஆங்கிலத்தில் பொருள் மாறாமல் மொழிபெயர்க்கிறது.",
+    "original_transcription": "நீங்கள் பேசும் தமிழ்வாக்கியங்கலை இந்த அமைப்பு முதலில் எழுத்தாக மாற்றி, அதன் பிரக்கவும், ஆங் கிலத்லியில், பொருள் மாராமல் முழிப் பெயர்க்றது.",
+    "english_translation": "The organization has transformed your spoken Tamil literature into writing and its form, Angiladli, has been written without meaning.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_08",
+    "file": "ta_08.mp3",
+    "lang": "ta",
+    "duration_s": 10.2,
+    "reference_text": "அலுவலகத்தில் இரண்டு நபர்கள் வெவ்வேறு மொழிகளில் உரையாடும் போது ஹெட்ஃபோன் பயன்படுத்தினால் எதிரொலி இல்லாமல் தெளிவாகக் கேட்கும்.",
+    "original_transcription": "அலுவலகத்தில் இரண்ட நபர்கள் வெவ்வீரு மொழிகளில், உறையாடும் போது, ஹேட்போன் பையன்படுத் தினால் இதிருளி. இல்லாமல் தெளிவாக கேடுக்கும்.",
+    "english_translation": "The phone is ringing with the guy when two people in the office are talking in different languages. without clearly hurt.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_09",
+    "file": "ta_09.mp3",
+    "lang": "ta",
+    "duration_s": 9.74,
+    "reference_text": "புதிய ஒலிவாங்கியைக் கணினியில் இணைத்த பிறகு அமைப்புகள் பக்கத்திற்குச் சென்று ஒலி அளவைச் சரியாகச் சரிபார்த்துக் கொள்ளவும்.",
+    "original_transcription": "புதிய உள்ளி வாங்கியை கணினியில் இனைத்தப் பிறகு அமைப்புகள் பக்கத் திருக்கவும் உளியழவை சரியாகச் சர்பார்த்றுகொள்வோம்.",
+    "english_translation": "We will turn the system back and turn the power supply correctly after the new input is inserted into the computer.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_10",
+    "file": "ta_10.mp3",
+    "lang": "ta",
+    "duration_s": 10.87,
+    "reference_text": "இந்த வார இறுதியில் நடைபெறும் அறிவியல் கண்காட்சியில் எங்கள் கல்லூரி மாணவர்கள் உருவாக்கிய பன்மொழிப் பேச்சு மொழிபெயர்ப்பியைக் காட்சிப்படுத்துவோம்.",
+    "original_transcription": "இந்த வாரை இருதியில் நடைப்பிறும், அறிவியள் கன்காச்சியுல் இங்கள் கல்லூரி மானவர்கள், உருவாக்கிய பண்முழி, வேசு முழுப் பெயர்ப்படியைக் காசிப்டுத்துவோம்.",
+    "english_translation": "This week, while we are in the dark, we will be capturing the full name of the culture and the weasels created by the scientists and their college friends.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_11",
+    "file": "ta_11.mp3",
+    "lang": "ta",
+    "duration_s": 10.66,
+    "reference_text": "தயவுசெய்து உங்கள் பெயர், தொலைபேசி எண் மற்றும் முகவரியை மெதுவாகக் கூறுங்கள், நான் அதைப் படிவத்தில் சரியாகப் பதிவு செய்கிறேன்.",
+    "original_transcription": "டையவு செய்து உங்கள் பேயர் தொலைப்பிசி என் மற்றும் முகவரியை மிதுவாகக் கூருங்கல் நான் அதை படிவத்தில் சரியாகப் பதிவுசெயுகிறேன்.",
+    "english_translation": "Say goodbye and scroll down your Bayer phone number and address and I'll record it correctly on the form.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_12",
+    "file": "ta_12.mp3",
+    "lang": "ta",
+    "duration_s": 9.84,
+    "reference_text": "இன்று மதியம் மூன்று மணிக்கு மேல் மழை பெய்ய வாய்ப்பு உள்ளதால் வெளியூர் பயணம் செல்பவர்கள் குடை எடுத்துச் செல்வது நல்லது.",
+    "original_transcription": "இந்து மதியம் 3 மணிக்கு மேல் மழைப்பைய வாய்ப் பு உள்ளதால் வெளியூர் பயனம் செல்வவர்கள் குடை எடுத்தசெலுவது நல்லது.",
+    "english_translation": "It is a good idea for foreigners to get a blanket because it is likely to rain after 3 pm in the Hindu.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_13",
+    "file": "ta_13.mp3",
+    "lang": "ta",
+    "duration_s": 9.7,
+    "reference_text": "வங்கிக் கணக்கில் இருந்து பணம் எடுக்கும் முன் உங்கள் அடையாள அட்டை மற்றும் வங்கிப் புத்தகத்தைக் கவுண்டரில் சரிபார்த்துக் கொள்ளுங்கள்.",
+    "original_transcription": "வங்கி கணக்க்களிருந்து பணம் எடுக்கவும் உங்கள் அடையால அட்டை மற்றும், வஙகி புத்தகத் தை, கவூன்டரேல் சரிபார்த்றிக் கொள்ளுங்ங்",
+    "english_translation": "Withdraw money from bank accounts by taking your credit card and bank account and cash register.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_14",
+    "file": "ta_14.mp3",
+    "lang": "ta",
+    "duration_s": 11.06,
+    "reference_text": "இந்த சோதனைத் தொகுப்பில் உள்ள ஒவ்வொரு தமிழ் ஒலிப்பதிவும் சாதாரணப் பேச்சு வேகத்தில் சுமார் எட்டு முதல் பத்து வினாடிகள் வரை இருக்கும்.",
+    "original_transcription": "இந்த சோதனைத் தொகுப்பில் உள்ள ஒவ்வொரு தமிழ் உழிப்திவும் சாதாரண பேச்சு வேகுத்துல் சுமாறியிட்டு, முதல் பத்th வினாடிகள் வரை இருக்கும்.",
+    "english_translation": "Each Tamil obsession in this test kit is recorded in ordinary speech for one to ten seconds.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_15",
+    "file": "ta_15.mp3",
+    "lang": "ta",
+    "duration_s": 10.7,
+    "reference_text": "மாணவர்கள் அனைவரும் தங்கள் இறுதி ஆண்டு திட்ட அறிக்கையை வரும் வெள்ளிக்கிழமை மாலை ஐந்து மணிக்குள் பேராசிரியரிடம் சமர்ப்பிக்க வேண்டும்.",
+    "original_transcription": "மானவர்கள் அணைவரும் தங்களிருதியாண்டு திட்ட அறிக்கையை வரும், வெள்ளிகிலமை மாலை 5 மணிகுள் பேராசிரியரிடம் சமர்ப்பிக வேண்ணும்.",
+    "english_translation": "The men will be ready to submit their annual report to the professor by Friday evening at 5.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_16",
+    "file": "ta_16.mp3",
+    "lang": "ta",
+    "duration_s": 10.66,
+    "reference_text": "ரயில் நிலையத்தின் நான்காவது நடைமேடைக்கு வரும் விரைவு வண்டி கனமழை காரணமாக இருபது நிமிடங்கள் தாமதமாக வந்து சேரும்.",
+    "original_transcription": "ரையில் நிலையத்தின் நாங்காவது நடைமேடைக்கு வரும் விறைவு வண்டி கனமழை காரணமாக 20 நிமிடங்கள் தாமதமாகவும். வந்து சேருங்..",
+    "english_translation": "The train carriage arriving at the fourth platform of the station was delayed by 20 minutes due to heavy rain. Come on in.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_17",
+    "file": "ta_17.mp3",
+    "lang": "ta",
+    "duration_s": 10.68,
+    "reference_text": "உரையாடல் முடிந்த பிறகு அந்த முழு விவரத்தையும் உரைக் கோப்பாகவோ அல்லது ஆவணமாகவோ உங்கள் கணினியில் சேமித்து வைத்துக் கொள்ளலாம்.",
+    "original_transcription": "உரையாடல் முடிந்த பிறகு, அந் தமுழு விவரத்தையும் உரெய் கோப்பாகவோ அல்லது ஆவனுமாகவும், உங்கள் கண்ணி நீயில் சேமித் து வைத்ருக்குள்ளலாம்.",
+    "english_translation": "After the conversation, you can save all the details in a file or document and put them in your net.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_18",
+    "file": "ta_18.mp3",
+    "lang": "ta",
+    "duration_s": 10.22,
+    "reference_text": "அறையில் மின்விசிறி சத்தம் அதிகமாக இருந்தால் ஒலிவாங்கிக்கு அருகில் அமர்ந்து பேசும்போது வார்த்தைகள் மிகவும் தெளிவாகப் பதிவாகும்.",
+    "original_transcription": "அறையில் மின்விசிரி சத்தம் அதிகமாக இருந்தால், உளிவாங்கிக்கு அறுகில அமர்ந்றது பேசும்போது, வார்த் தைகள் மீகவுமும், தெளி வாகப் பதிவகும்.",
+    "english_translation": "If the electrical noise in the room is loud, and the ventilator is sitting next to the speaker, the whistles will be raised and the loudspeakers will record.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_19",
+    "file": "ta_19.mp3",
+    "lang": "ta",
+    "duration_s": 10.44,
+    "reference_text": "முதலில் சிறிய மாதிரியை விட நடுத்தர மாதிரி தமிழ் வார்த்தைகளை மிகவும் துல்லியமாகவும் பிழையில்லாமலும் அடையாளம் காண்கிறது.",
+    "original_transcription": "முதலில் சிறிய மாதிரியை விட நடுத்தர மா திரீ தமிழ் வார்த்ரைகளை மிகவும் துள்ளியமாகவும், பெழையிலாமலும். அடையாளம் காண்கிறது.",
+    "english_translation": "The medium Ma Dree Tamil warthrai is much more subtle and less subtle than the small model at first. I'm not sure.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_20",
+    "file": "ta_20.mp3",
+    "lang": "ta",
+    "duration_s": 11.42,
+    "reference_text": "கிராமப்புற மருத்துவமனைகளில் இணைய வசதி இல்லாத நேரங்களில் நோயாளிகளிடம் பேசுவதற்கு இந்த உள்ளூர் மொழிபெயர்ப்பி மிகவும் உதவியாக இருக்கும்.",
+    "original_transcription": "கிராமப்புற மருத்துவமனைகளில், இணைய வசதி இல்லாத நேரங்களி, நோயாளிகளிடம் பேசுவதற்கு இந்த உள்ளூர். மொழிப் பெயர்ப்பட்டு மிகவும் உதவியாக இருக்கம்.",
+    "english_translation": "This is a local to talk to patients in rural hospitals when there is no internet access. It's a very helpful language.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_21",
+    "file": "ta_21.mp3",
+    "lang": "ta",
+    "duration_s": 10.51,
+    "reference_text": "இன்று காலை உணவுக்காக இட்லி, தோசை மற்றும் சூடான சாம்பார் தயார் செய்து அனைவரும் ஒன்றாக அமர்ந்து மகிழ்ச்சியாகச் சாப்பிட்டோம்.",
+    "original_transcription": "இன்று காலை உணவுக்காக இடலி, தோசை மற்றம் சூடான சாம்பார் தயார செய்து அனைவரும் ஒன்றது அமர்ந்த மகழ்ச்சி ஆகச் சாப்பிட்டோம்.",
+    "english_translation": "We prepared a hot breakfast with Dhali, Dhoshi and other snacks and all sat down to eat.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_22",
+    "file": "ta_22.mp3",
+    "lang": "ta",
+    "duration_s": 10.25,
+    "reference_text": "உங்கள் கோப்பு பதிவேற்றம் முடிந்தவுடன் அதில் உள்ள பேச்சு தானாகவே பகுப்பாய்வு செய்யப்பட்டு ஆங்கில மொழிபெயர்ப்பு திரையில் தோன்றும்.",
+    "original_transcription": "உங்கள் கோபு பதிவேற்ற முடிந்தவுடன், அதில் உள்ள பேச்சு தானாக வே பக்குப் பாய்வு செய்யப்பட்டு ஆங்கிலே, மொழிப்பை ஏற்பு திரையிலிட்டோன்றும்.",
+    "english_translation": "Once your file is uploaded, the speech will be automatically translated into English and translated to the appropriate screen.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_23",
+    "file": "ta_23.mp3",
+    "lang": "ta",
+    "duration_s": 10.97,
+    "reference_text": "அடுத்த மாதம் முதல் எங்கள் நிறுவனத்தில் தமிழ், தெலுங்கு, மலையாளம் மற்றும் இந்தி ஆகிய மொழிகளிலும் வாடிக்கையாளர் சேவை தொடங்கப்படும்.",
+    "original_transcription": "அடுத்த மாதம் முதலியங்கள் நிருவன தில்தமில், தெளுங்க, மலையாளம் மற்றும் இந்தியாகிய மொழிகளிலும், வாடிக்கைய ஆளர் சேவைத் துடங்கவும்.",
+    "english_translation": "The next month, the company will launch customer service in Tamil, Telugu, Malayalam and Hindi.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_24",
+    "file": "ta_24.mp3",
+    "lang": "ta",
+    "duration_s": 10.06,
+    "reference_text": "மென்பொருளைப் புதுப்பித்த பிறகு சர்வரை மீண்டும் இயக்கினால் மட்டுமே புதிய மாற்றங்கள் அனைத்தும் உடனடியாகச் செயல்படத் தொடங்கும்.",
+    "original_transcription": "மின்புருளை புதுப்பித்தப் பிறகு சருவரை மீண்டும் இயக்கினால் மட்டமே பு திய மாற்றங்கள் அனைத் தும், உடனடியாகச் செயல்படு தொடங்கும்.",
+    "english_translation": "If the power grinder is restarted after the power grinder is restarted, all the changes in level will be started immediately.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_25",
+    "file": "ta_25.mp3",
+    "lang": "ta",
+    "duration_s": 11.04,
+    "reference_text": "கணினியின் நினைவகத்தைப் பாதுகாக்கப் பயன்படுத்தாத பழைய மாதிரிகள் தானாகவே நினைவகத்திலிருந்து நீக்கப்பட்டு வேகம் அதிகரிக்கப்படுகிறது.",
+    "original_transcription": "கணினியின் நினைவகத்தை பாதுகாக்கப் பயன்படுத் தாத பழைய மாதிரிகள் த ஆனாக வே நிலைவங்கதிலிருந்து, நீக்கவ்பெட்டு வேகம் அதிகரிக் கப்படிகிறது.",
+    "english_translation": "Since the old models that are not used to protect the memory of the computer are becoming more and more stable, the speed of deletion is increasing.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_26",
+    "file": "ta_26.mp3",
+    "lang": "ta",
+    "duration_s": 10.27,
+    "reference_text": "நீங்கள் பேசத் தொடங்கியவுடன் சில வினாடிகளில் முடிவைப் பெற வேண்டுமானால் ஒலி அமைப்பில் உள்ள மிகை அளவை ஒன்றாக வைத்திருங்கள்.",
+    "original_transcription": "நீங்கள் பேசத் துடங்கியை உடன் சில விணாடிகளில் முடிவைப் பெற வேண்டுமானால், ஒளி அமைபிலுள்ள மிகையழவை ஒன்றாக வைத்திருங்கவும்.",
+    "english_translation": "If you want to end up with a few lines with the speaker, keep the lighting in the lighting.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_27",
+    "file": "ta_27.mp3",
+    "lang": "ta",
+    "duration_s": 10.3,
+    "reference_text": "நமது குழுவினர் ஐந்து இந்திய மொழிகளிலும் முப்பது ஒலிப்பதிவுகளைக் கொண்டு துல்லியத்தையும் வேகத்தையும் விரிவாகச் சோதித்து வருகின்றனர்.",
+    "original_transcription": "நமது குழுவினர் 5 இந்திய மொலிகளிலும் 30 உளிப்பதிவுகளைக் கொண்டு துள்ளியத்தையும், வேகத் தயுங் விறிவாகச் சோதித்ருவருக்கின்றனர்.",
+    "english_translation": "Our team is testing the speed and accuracy of the speed with 30 subtitles in 5 Indian languages.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_28",
+    "file": "ta_28.mp3",
+    "lang": "ta",
+    "duration_s": 10.39,
+    "reference_text": "அவசர உதவி தேவைப்படும் நேரங்களில் இரண்டு பேரும் ஒரே நேரத்தில் பேசாமல் ஒருவர் முடித்த பிறகு மற்றவர் பேசுவது சிறந்தது.",
+    "original_transcription": "அவசரம் உதவி தேவைப்படும் நேரங்களில் இரண்டு பேரும், ஒரே நேறத்தில், பேசாமல் ஒருவர் முடித் தப்பிறகு மற்றவர் பேסுவது சிரந்தது.",
+    "english_translation": "In times of urgent need, both of us, in the same line, had difficulty in talking without one of us cutting our hair.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_29",
+    "file": "ta_29.mp3",
+    "lang": "ta",
+    "duration_s": 10.37,
+    "reference_text": "புத்தகக் கண்காட்சியில் பல புதிய தமிழ் நாவல்களும் அறிவியல் தொழில்நுட்பப் புத்தகங்களும் குறைந்த விலையில் விற்பனைக்கு வைக்கப்பட்டுள்ளன.",
+    "original_transcription": "புத்தக கண்காட்சியில் பலைப் பு திய தமிழ் நாவல்களும், அறிவியல் தொளின்னுட்ப புற்றகங்கள்ும் குரைந்து, விலையியுல் விர்ப்பனைக்கு வைகிற்கப்பட்டுவிலேனேன்.",
+    "english_translation": "I was also able to see the book fair, where the popular Tamil novels and science fiction novels were being sold at a price tag.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "ta_30",
+    "file": "ta_30.mp3",
+    "lang": "ta",
+    "duration_s": 9.6,
+    "reference_text": "இந்தப் பயிற்சி முடிந்ததும் அனைத்துச் சோதனை முடிவுகளையும் அட்டவணையாகத் தொகுத்து வாடிக்கையாளரிடம் தெளிவாக விளக்கிக் கூறலாம்.",
+    "original_transcription": "இந்தப் பைர்ச்சி முடிந்றதும், அனைத்து சோதனை முழிவுகளையும் அட்டவனையாக தொகுத் து வாடிக்கை அலரிடம். தெளிவாக விளைக் கூறலாம்.",
+    "english_translation": "When this madness is over, the test results are all on the table. Let's make the point.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_01",
+    "file": "te_01.mp3",
+    "lang": "te",
+    "duration_s": 9.53,
+    "reference_text": "నమస్కారం, నా పేరు రమేష్, నేను హైదరాబాద్ లోని ఒక సాఫ్ట్‌వేర్ కంపెనీలో ఇంజనీర్ గా పని చేస్తున్నాను.",
+    "original_transcription": "नमस्कारं, ना पेरु रमेश, लेनु हैडराबाद लोनी उक a software company lo engineer ka panichesthunnanu.",
+    "english_translation": "Namaskaram! My name is Ramesh. I am a software engineer in Hyderabad.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_02",
+    "file": "te_02.mp3",
+    "lang": "te",
+    "duration_s": 9.67,
+    "reference_text": "రేపు ఉదయం పది గంటలకు మన ప్రాజెక్ట్ గురించి ముఖ్యమైన సమావేశం ఉంది కాబట్టి అందరూ సమయానికి హాజరు కావాలి.",
+    "original_transcription": "रेप उदयम पतिगंतलकू मना प्राजेक्त गुरिंची मुक्हिमाइन समा वेसम हूँए काबट्ती अंदरू समयानी की हाईजरुू काहाँाली",
+    "english_translation": "Tomorrow at 10 am, we have an important meeting about our project so that everyone can come on time. I need it!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_03",
+    "file": "te_03.mp3",
+    "lang": "te",
+    "duration_s": 9.77,
+    "reference_text": "ఈ ఆఫ్‌లైన్ అనువాద వ్యవస్థ ఇంటర్నెట్ కనెక్షన్ లేకుండానే మీ కంప్యూటర్‌లో సురక్షితంగా మరియు వేగంగా పని చేస్తుంది.",
+    "original_transcription": "వార్ని కిండి, మా సి ప్ చి ను లి బి ఆరి ఇది తి అం యా టి గా ఎం ద్ హి",
+    "english_translation": "Warni Kindi, our citizens are being liberated and this is a very important issue.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_04",
+    "file": "te_04.mp3",
+    "lang": "te",
+    "duration_s": 9.79,
+    "reference_text": "దయచేసి కొంచెం నెమ్మదిగా మరియు స్పష్టంగా మాట్లాడండి, అప్పుడే సిస్టమ్ మీ తెలుగు మాటలను సరిగ్గా అర్థం చేసుకుంటుంది.",
+    "original_transcription": "న్ర్ మారికు పెంది వా సి్ొతి బి లి హి ఇర చి కి టి గా యా ద౿ అం ధి ఆర త్",
+    "english_translation": "The first is the sixth year of the year.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_05",
+    "file": "te_05.mp3",
+    "lang": "te",
+    "duration_s": 9.67,
+    "reference_text": "నిన్న సాయంత్రం మేము ఆసుపత్రికి వెళ్లి డాక్టర్ గారిని కలిసి వైద్య పరీక్షల ఫలితాల గురించి వివరంగా మాట్లాడాము.",
+    "original_transcription": "निन्ने सायंत्रन मेमु आसुपत्त्ष्की वेल्ली डाक्टर कारिनी कलिस्सी रहिद्या परीक्स्यला फलिताल गूडिंची भिवरंगा. मात्लाडामॉ",
+    "english_translation": "You go to the hospital and meet Dr. Garini and take a deep breath and get well soon. Talk to him.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_06",
+    "file": "te_06.mp3",
+    "lang": "te",
+    "duration_s": 8.47,
+    "reference_text": "నేను రేపు ఉదయం ఆరు గంటల రైలులో విజయవాడకు వెళ్లి మా కుటుంబ సభ్యులతో వారాంతాన్ని గడపబోతున్నాను.",
+    "original_transcription": "ఇర్తు మారిని సందా వా్ కి.",
+    "english_translation": "Irthu Mariini is a saint.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_07",
+    "file": "te_07.mp3",
+    "lang": "te",
+    "duration_s": 8.86,
+    "reference_text": "మీరు మాట్లాడే తెలుగు వాక్యాలను ఈ సాఫ్ట్‌వేర్ ముందుగా టెక్స్ట్‌గా మార్చి, ఆ తర్వాత ఇంగ్లీషులోకి అనువదిస్తుంది.",
+    "original_transcription": "క్ర్ ములు పెను వినారం సి త్్ బ్.",
+    "english_translation": "The most humble of all the people in the world are the Ct.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_08",
+    "file": "te_08.mp3",
+    "lang": "te",
+    "duration_s": 9.41,
+    "reference_text": "కార్యాలయంలో ఇద్దరు వ్యక్తులు వేర్వేరు భాషల్లో మాట్లాడేటప్పుడు హెడ్‌ఫోన్స్ ఉపయోగిస్తే శబ్దం స్పష్టంగా వినిపిస్తుంది.",
+    "original_transcription": "వార్ని కిండి, మా సి లి పి బి తి",
+    "english_translation": "Warn me, my C.P.B.T.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_09",
+    "file": "te_09.mp3",
+    "lang": "te",
+    "duration_s": 9.67,
+    "reference_text": "కొత్త మైక్రోఫోన్‌ను కంప్యూటర్‌కు కనెక్ట్ చేసిన తర్వాత సెట్టింగ్స్ పేజీలో వాల్యూమ్ స్థాయిని ఒకసారి సరిచూసుకోండి.",
+    "original_transcription": "క్రిని పెలాస్ మును చా సంవత్. ఇది.",
+    "english_translation": "The crini palace was destroyed. It is.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_10",
+    "file": "te_10.mp3",
+    "lang": "te",
+    "duration_s": 9.58,
+    "reference_text": "ఈ వారాంతంలో జరిగే టెక్నాలజీ ప్రదర్శనలో మా విద్యార్థులు తయారు చేసిన బహుభాషా అనువాద యాప్‌ను చూపిస్తాము.",
+    "original_transcription": "వార్నింది మా సి్ లి కాెరి పి ను చి అతి బి హి యా ఇటి గా ఉా త౿ ఆలో ఎం",
+    "english_translation": "We are considering our healthcare as the most important one today.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_11",
+    "file": "te_11.mp3",
+    "lang": "te",
+    "duration_s": 9.86,
+    "reference_text": "దయచేసి మీ పేరు, ఫోన్ నంబర్ మరియు ఇంటి చిరునామాను స్పష్టంగా చెప్పండి, నేను వాటిని రికార్డులో నమోదు చేస్తాను.",
+    "original_transcription": "నిక్లార్ సి మా వా్్. పెంది.",
+    "english_translation": "Nicklar C is our w. - I got it.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_12",
+    "file": "te_12.mp3",
+    "lang": "te",
+    "duration_s": 9.5,
+    "reference_text": "ఈరోజు మధ్యాహ్నం మూడు గంటల తర్వాత భారీ వర్షం పడే అవకాశం ఉన్నందున బయటకు వెళ్లేవారు గొడుగు తీసుకెళ్లండి.",
+    "original_transcription": "వార్ని కిందా పెరి మా్ సా నులి బి్",
+    "english_translation": "The war was over and the war was over.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_13",
+    "file": "te_13.mp3",
+    "lang": "te",
+    "duration_s": 7.85,
+    "reference_text": "బ్యాంక్ కౌంటర్ వద్ద డబ్బు తీసుకునే ముందు మీ గుర్తింపు కార్డు మరియు పాస్‌బుక్‌ను సిద్ధంగా ఉంచుకోండి.",
+    "original_transcription": "స్ర్ మారికి వా ని బి పి",
+    "english_translation": "Mrs. Marici was a B.P.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_14",
+    "file": "te_14.mp3",
+    "lang": "te",
+    "duration_s": 10.18,
+    "reference_text": "ఈ పరీక్షలో ఉన్న ప్రతి తెలుగు ఆడియో క్లిప్ సాధారణ వేగంతో మాట్లాడినప్పుడు సుమారు ఎనిమిది నుండి పది సెకన్ల పాటు ఉంటుంది.",
+    "original_transcription": "వ్రికార్ ని మా ప్ులి సంది బి చి తి అం టి క్ ఇర ఎం ఆర",
+    "english_translation": "Vikaar is our most beautiful girl.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_15",
+    "file": "te_15.mp3",
+    "lang": "te",
+    "duration_s": 8.64,
+    "reference_text": "విద్యార్థులు అందరూ తమ ఫైనల్ ఇయర్ ప్రాజెక్ట్ రిపోర్ట్‌ను శుక్రవారం సాయంత్రం ఐదు గంటలలోపు సమర్పించాలి.",
+    "original_transcription": "विद्यार्त्दुलु अंदरू तमा फाइनल येर प्राजक्ट्रीपोर्च्नू सुक्रवारम सायंठ्रन आएदोगंटललोपु समर फिंचाली",
+    "english_translation": "Everyone should submit their final year project report on Friday morning at 5 am.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_16",
+    "file": "te_16.mp3",
+    "lang": "te",
+    "duration_s": 8.69,
+    "reference_text": "నాలుగు నంబర్ ప్లాట్‌ఫారమ్‌పైకి వచ్చే ఎక్స్‌ప్రెస్ రైలు వర్షం కారణంగా ఇరవై నిమిషాలు ఆలస్యంగా వస్తుంది.",
+    "original_transcription": "नालुग नम्र प्लात्फारंपाएकी वच्छे एकस्प्रेस रायलू वर्षम कारनंगा, इरवाई निमिशालो आलस्यंखा वस्तुन्दी",
+    "english_translation": "Express Railway is coming due to the number 4 platform.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_17",
+    "file": "te_17.mp3",
+    "lang": "te",
+    "duration_s": 9.89,
+    "reference_text": "సంభాషణ పూర్తయిన తర్వాత ఆ వివరాలన్నింటినీ టెక్స్ట్ ఫైల్ లేదా పిడిఎఫ్ రూపంలో మీ కంప్యూటర్‌లో సేవ్ చేసుకోవచ్చు.",
+    "original_transcription": "నార్తికి మా పెరంది ఇలి, వా్ బి చి అలు సి",
+    "english_translation": "We grew up in the North, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north, in the north.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_18",
+    "file": "te_18.mp3",
+    "lang": "te",
+    "duration_s": 9.77,
+    "reference_text": "గదిలో ఫ్యాన్ శబ్దం ఎక్కువగా ఉంటే మైక్రోఫోన్‌కు దగ్గరగా ఉండి మాట్లాడితే మాటలు చాలా స్పష్టంగా రికార్డ్ అవుతాయి.",
+    "original_transcription": "गदी लो फ्यान सबतम एकुवगा उंटे मिक्रोफों कु दगगरगहा अंदि मातलाडि ते मारतलो चाला सपष्टंग है रीकार डवुताई",
+    "english_translation": "If there is a lot of fan sound in the room, it will be very difficult to speak if you stay close to the microphone. Recording is done.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_19",
+    "file": "te_19.mp3",
+    "lang": "te",
+    "duration_s": 8.45,
+    "reference_text": "చిన్న మోడల్ కంటే మధ్యస్థ మోడల్ తెలుగు పదాలను మరింత ఖచ్చితంగా మరియు తప్పులు లేకుండా గుర్తిస్తుంది.",
+    "original_transcription": "మ్రిని వార్ కా సి నేతి",
+    "english_translation": "The first was the war in the north.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_20",
+    "file": "te_20.mp3",
+    "lang": "te",
+    "duration_s": 10.18,
+    "reference_text": "గ్రామీణ ప్రాంతాల్లోని క్లినిక్‌లలో ఇంటర్నెట్ లేని సమయంలో రోగులతో మాట్లాడటానికి ఈ లోకల్ ట్రాన్స్‌లేటర్ ఎంతో ఉపయోగపడుతుంది.",
+    "original_transcription": "నార్లికి వా మా. సంది ఆరం ప్ చా బి కోటి",
+    "english_translation": "It's not a good idea. The first is the B B crore.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_21",
+    "file": "te_21.mp3",
+    "lang": "te",
+    "duration_s": 9.02,
+    "reference_text": "ఈరోజు ఉదయం అల్పాహారంగా ఇడ్లీ, దోశ మరియు వేడి సాంబార్ తయారు చేసుకుని కుటుంబంతో కలిసి తిన్నాము.",
+    "original_transcription": "మార్లిని కా సందా, బి్ పి ఆరడి, జి నేవి",
+    "english_translation": "Marlini Ka Sanda, BP Aradi, G Navy",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_22",
+    "file": "te_22.mp3",
+    "lang": "te",
+    "duration_s": 9.34,
+    "reference_text": "మీరు ఆడియో ఫైల్ అప్‌లోడ్ చేసిన వెంటనే అందులోని మాటలను విశ్లేషించి ఇంగ్లీష్ అనువాదం స్క్రీన్‌పై చూపిస్తుంది.",
+    "original_transcription": "మార్లి నింది కా సి వి పి",
+    "english_translation": "Marley is guilty of C.V.P.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_23",
+    "file": "te_23.mp3",
+    "lang": "te",
+    "duration_s": 9.74,
+    "reference_text": "వచ్చే నెల నుండి మా సంస్థలో తెలుగు, తమిళం, మలయాళం మరియు హిందీ భాషల్లో కూడా కస్టమర్ సపోర్ట్ అందిస్తాము.",
+    "original_transcription": "वच्छी नेलनुंदी मा समसतलो तेलूगु तमिलम, मलयालम मरियू हिंधी बाशल लो कुड़ा कस्टमर सपोर तंटिस्ताम।",
+    "english_translation": "From the month of March, Telugu, Tamil, Malayalam and Hindi language will also provide customer support.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_24",
+    "file": "te_24.mp3",
+    "lang": "te",
+    "duration_s": 9.14,
+    "reference_text": "కోడ్‌లో మార్పులు చేసిన తర్వాత బ్యాకెండ్ సర్వర్‌ను రీస్టార్ట్ చేస్తేనే కొత్త అప్‌డేట్‌లు సరిగ్గా పని చేస్తాయి.",
+    "original_transcription": "క్ర్ ములు పెను నిందారి సి వా బి చి",
+    "english_translation": "The CWBC is a criminal organization.",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_25",
+    "file": "te_25.mp3",
+    "lang": "te",
+    "duration_s": 8.54,
+    "reference_text": "కంప్యూటర్ మెమరీని ఆదా చేయడానికి ఉపయోగించని పాత మోడల్స్ స్వయంచాలకంగా మెమరీ నుండి తొలగించబడతాయి.",
+    "original_transcription": "మ్ర్ నులు క్్ ప్ స్",
+    "english_translation": "The following are the results of the study:",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_26",
+    "file": "te_26.mp3",
+    "lang": "te",
+    "duration_s": 8.86,
+    "reference_text": "మాటలు స్పష్టంగా రావాలంటే సెట్టింగ్స్‌లో మైక్రోఫోన్ సెన్సిటివిటీ గెయిన్‌ను ఒకటి వద్ద ఉంచడం చాలా మంచిది.",
+    "original_transcription": "मातलु स्पष्टंगा रावालन्ते, सेटिंक्स लो मैक्रोफों सेंसीटीबीदी गेईनू उकती वद्दम चाहला. मन्ची दी.",
+    "english_translation": "It is very good to have a microphone sensitivity gain in settings when you want to speak slowly.",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_27",
+    "file": "te_27.mp3",
+    "lang": "te",
+    "duration_s": 8.69,
+    "reference_text": "మా పరిశోధన బృందం ఐదు భాషల్లో ముప్పై ఆడియో ఫైల్స్‌తో వేగం మరియు ఖచ్చితత్వాన్ని పరీక్షిస్తోంది.",
+    "original_transcription": "మ్ర్ క్ు ప్ నిందాలో ఆట్",
+    "english_translation": "The Bible says that \"they will not be ashamed of themselves\".",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_28",
+    "file": "te_28.mp3",
+    "lang": "te",
+    "duration_s": 9.55,
+    "reference_text": "ఇద్దరు వ్యక్తులు ఒకేసారి మాట్లాడకుండా ఒకరు పూర్తి చేసిన తర్వాత మరొకరు మాట్లాడితే అనువాదం బాగా వస్తుంది.",
+    "original_transcription": "వార్నిలి మా సంది కాెరి నేతి పా బి",
+    "english_translation": "Warnili is our sister-in-law, Carrie Nathy Pa B",
+    "translation_engine": "nllb-200"
+  },
+  {
+    "id": "te_29",
+    "file": "te_29.mp3",
+    "lang": "te",
+    "duration_s": 9.07,
+    "reference_text": "పుస్తక ప్రదర్శనలో ఎన్నో కొత్త తెలుగు కథల పుస్తకాలు మరియు విజ్ఞాన శాస్త్ర గ్రంథాలు అందుబాటులో ఉన్నాయి.",
+    "original_transcription": "पूस्तकः प्रदर्सनलो येंवो कोछता तेलुगु कधलः, फुस्ठकालू मरियो विग्यान साच्त्र ग्रन्तालों अंदु बातुलोू उन्नाई",
+    "english_translation": "In the book, there are many new stories of Telugu books and science books. Thank you!",
+    "translation_engine": "whisper-translate"
+  },
+  {
+    "id": "te_30",
+    "file": "te_30.mp3",
+    "lang": "te",
+    "duration_s": 9.0,
+    "reference_text": "ఈ పరీక్షలు పూర్తయిన తర్వాత వచ్చిన ఫలితాలన్నింటినీ ఒక పట్టికలో చేర్చి క్లయింట్‌కు వివరంగా చూపించవచ్చు.",
+    "original_transcription": "మ్లు న్ ప్్ కార్ స్ విని",
+    "english_translation": "The Bible says: \"The whole earth is made up of man, and the whole earth is made up of man\".",
+    "translation_engine": "nllb-200"
+  }
+]
