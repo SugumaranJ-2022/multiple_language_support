@@ -4,11 +4,15 @@ import asyncio
 import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+import os
+from pathlib import Path
 
-from app.api import health, history, models, settings as settings_api, translation, websocket
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.api import dev_eval, health, history, models, settings as settings_api, translation, websocket
 from app.core.config import settings
 from app.core.logging import logger, request_id_ctx
 from app.database.session import init_db
@@ -17,9 +21,10 @@ from app.services.model_manager import model_manager
 
 
 async def _warmup_models() -> None:
-    """Preload Whisper and IndicTrans2 in the background so the first utterance has zero cold-start delay."""
+    """Preload Whisper, fast preview, and NLLB-200 in the background so the first utterance has zero cold-start delay."""
     try:
         await model_manager.ensure_loaded()
+        await asyncio.to_thread(model_manager.get_preview_model_sync)
     except Exception as exc:
         logger.warning(f"Background Whisper warmup skipped: {exc}")
     try:
@@ -86,3 +91,42 @@ app.include_router(translation.router)
 app.include_router(history.router)
 app.include_router(settings_api.router)
 app.include_router(websocket.router)
+if settings.APP_ENV != "production":
+    app.include_router(dev_eval.router)
+
+
+def _resolve_frontend_dist() -> Path | None:
+    candidates: list[Path] = []
+    if env_dist := os.environ.get("FRONTEND_DIST_DIR"):
+        candidates.append(Path(env_dist))
+    if base_dir := os.environ.get("LINGUAVOICE_BASE_DIR"):
+        candidates.append(Path(base_dir) / "frontend" / "dist")
+    candidates.append(Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    for cand in candidates:
+        if (cand / "index.html").is_file():
+            return cand
+    return None
+
+
+_FRONTEND_DIST = _resolve_frontend_dist()
+if _FRONTEND_DIST is not None:
+    _assets_dir = _FRONTEND_DIST / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    async def serve_spa_root():
+        return FileResponse(_FRONTEND_DIST / "index.html")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa_fallback(full_path: str):
+        if full_path in ("api", "ws") or full_path.startswith(("api/", "ws/")):
+            raise HTTPException(status_code=404, detail="Not found")
+        target = (_FRONTEND_DIST / full_path).resolve()
+        try:
+            target.relative_to(_FRONTEND_DIST.resolve())
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail="Not found") from exc
+        if target.is_file():
+            return FileResponse(target)
+        return FileResponse(_FRONTEND_DIST / "index.html")

@@ -1,0 +1,406 @@
+{
+  "hardware": {
+    "logical_cores": 8,
+    "physical_cores": 4,
+    "total_ram_mb": 16194.7,
+    "available_ram_mb": 7301.2,
+    "cuda_available": false,
+    "cuda_device_count": 0,
+    "supported_cpu_compute_types": [
+      "float32",
+      "int16",
+      "int8",
+      "int8_float32"
+    ],
+    "recommended_cpu_threads": 4
+  },
+  "storage": {
+    "model_cache_dir": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models",
+    "installed_models": [
+      {
+        "name": "indictrans2",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\indictrans2",
+        "format": "transformers",
+        "size_mb": 1750.04
+      },
+      {
+        "name": "models--Systran--faster-whisper-base",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\models--Systran--faster-whisper-base",
+        "format": "ctranslate2",
+        "size_mb": 141.03
+      },
+      {
+        "name": "models--Systran--faster-whisper-medium",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\models--Systran--faster-whisper-medium",
+        "format": "ctranslate2",
+        "size_mb": 1459.67
+      },
+      {
+        "name": "models--Systran--faster-whisper-small",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\models--Systran--faster-whisper-small",
+        "format": "ctranslate2",
+        "size_mb": 463.69
+      },
+      {
+        "name": "models--Systran--faster-whisper-tiny",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\models--Systran--faster-whisper-tiny",
+        "format": "ctranslate2",
+        "size_mb": 74.58
+      },
+      {
+        "name": "nllb",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\nllb",
+        "format": "transformers",
+        "size_mb": 4714.01
+      },
+      {
+        "name": "whisper-base-int8",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-base-int8",
+        "format": "ctranslate2-int8",
+        "size_mb": 76.47
+      },
+      {
+        "name": "whisper-base-q5",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-base-q5",
+        "format": "ggml",
+        "size_mb": 56.94
+      },
+      {
+        "name": "whisper-small-int8",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-small-int8",
+        "format": "ctranslate2-int8",
+        "size_mb": 240.32
+      },
+      {
+        "name": "whisper-small-q5",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-small-q5",
+        "format": "ggml",
+        "size_mb": 181.28
+      },
+      {
+        "name": "whisper-tiny-int8",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-tiny-int8",
+        "format": "ctranslate2-int8",
+        "size_mb": 42.26
+      },
+      {
+        "name": "whisper-tiny-q5",
+        "location": "C:\\Users\\Welcome\\Desktop\\Multiple_Language_support\\models\\whisper-tiny-q5",
+        "format": "ggml",
+        "size_mb": 30.66
+      }
+    ],
+    "total_models_dir_mb": 9230.95,
+    "backend_duplicate_dir_mb": 8099.05,
+    "estimated_removable_duplicate_mb": 11316.72
+  },
+  "clips_tested": 10,
+  "runs": [
+    {
+      "model": "tiny-q5_1",
+      "engine": "whisper_cpp",
+      "weight_size_mb": 30.66,
+      "load_ms": 272.07,
+      "peak_ram_mb": 219.5,
+      "rss_mb": 216.5,
+      "cpu_pct": 49.8,
+      "mean_rtf": 0.197,
+      "mean_wer_pct": 83.03,
+      "mean_cer_pct": 72.74,
+      "latency": {
+        "mean_ms": 1838.41,
+        "median_ms": 1591.53,
+        "p95_ms": 2780.29,
+        "min_ms": 1088.43,
+        "max_ms": 3302.87
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 9.42,
+          "mean_cer_pct": 5.25,
+          "mean_rtf": 0.128,
+          "mean_ms": 1115.45
+        },
+        "ta": {
+          "mean_wer_pct": 85.72,
+          "mean_cer_pct": 30.29,
+          "mean_rtf": 0.144,
+          "mean_ms": 1582.51
+        },
+        "te": {
+          "mean_wer_pct": 110.0,
+          "mean_cer_pct": 113.63,
+          "mean_rtf": 0.255,
+          "mean_ms": 2451.45
+        },
+        "ml": {
+          "mean_wer_pct": 110.0,
+          "mean_cer_pct": 100.0,
+          "mean_rtf": 0.284,
+          "mean_ms": 2423.4
+        },
+        "hi": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 114.51,
+          "mean_rtf": 0.175,
+          "mean_ms": 1619.22
+        }
+      }
+    },
+    {
+      "model": "base-q5_1",
+      "engine": "whisper_cpp",
+      "weight_size_mb": 56.94,
+      "load_ms": 214.29,
+      "peak_ram_mb": 246.9,
+      "rss_mb": 243.6,
+      "cpu_pct": 49.5,
+      "mean_rtf": 0.295,
+      "mean_wer_pct": 77.18,
+      "mean_cer_pct": 68.14,
+      "latency": {
+        "mean_ms": 2753.94,
+        "median_ms": 2707.95,
+        "p95_ms": 3095.93,
+        "min_ms": 2362.05,
+        "max_ms": 3276.87
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 9.42,
+          "mean_cer_pct": 6.86,
+          "mean_rtf": 0.274,
+          "mean_ms": 2389.36
+        },
+        "ta": {
+          "mean_wer_pct": 67.44,
+          "mean_cer_pct": 15.96,
+          "mean_rtf": 0.275,
+          "mean_ms": 3027.36
+        },
+        "te": {
+          "mean_wer_pct": 106.66,
+          "mean_cer_pct": 112.21,
+          "mean_rtf": 0.294,
+          "mean_ms": 2820.93
+        },
+        "ml": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 100.0,
+          "mean_rtf": 0.356,
+          "mean_ms": 3015.22
+        },
+        "hi": {
+          "mean_wer_pct": 102.38,
+          "mean_cer_pct": 105.69,
+          "mean_rtf": 0.276,
+          "mean_ms": 2516.84
+        }
+      }
+    },
+    {
+      "model": "small-q5_1",
+      "engine": "whisper_cpp",
+      "weight_size_mb": 181.28,
+      "load_ms": 389.74,
+      "peak_ram_mb": 554.4,
+      "rss_mb": 551.7,
+      "cpu_pct": 49.2,
+      "mean_rtf": 2.9,
+      "mean_wer_pct": 62.94,
+      "mean_cer_pct": 50.75,
+      "latency": {
+        "mean_ms": 27070.37,
+        "median_ms": 11484.9,
+        "p95_ms": 72507.25,
+        "min_ms": 8554.4,
+        "max_ms": 81121.0
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 9.42,
+          "mean_cer_pct": 4.17,
+          "mean_rtf": 0.995,
+          "mean_ms": 8669.9
+        },
+        "ta": {
+          "mean_wer_pct": 45.59,
+          "mean_cer_pct": 11.37,
+          "mean_rtf": 0.912,
+          "mean_ms": 10031.35
+        },
+        "te": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 115.0,
+          "mean_rtf": 7.999,
+          "mean_ms": 76814.12
+        },
+        "ml": {
+          "mean_wer_pct": 107.69,
+          "mean_cer_pct": 100.0,
+          "mean_rtf": 3.341,
+          "mean_ms": 28351.56
+        },
+        "hi": {
+          "mean_wer_pct": 52.0,
+          "mean_cer_pct": 23.22,
+          "mean_rtf": 1.255,
+          "mean_ms": 11484.9
+        }
+      }
+    },
+    {
+      "model": "fw-tiny-int8",
+      "engine": "faster_whisper",
+      "weight_size_mb": 42.26,
+      "load_ms": 1772.16,
+      "peak_ram_mb": 554.4,
+      "rss_mb": 213.9,
+      "cpu_pct": 48.3,
+      "mean_rtf": 0.112,
+      "mean_wer_pct": 216.99,
+      "mean_cer_pct": 88.04,
+      "latency": {
+        "mean_ms": 1037.25,
+        "median_ms": 822.16,
+        "p95_ms": 1358.29,
+        "min_ms": 610.85,
+        "max_ms": 2642.76
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 11.8,
+          "mean_cer_pct": 6.32,
+          "mean_rtf": 0.104,
+          "mean_ms": 903.47
+        },
+        "ta": {
+          "mean_wer_pct": 83.41,
+          "mean_cer_pct": 25.43,
+          "mean_rtf": 0.088,
+          "mean_ms": 966.64
+        },
+        "te": {
+          "mean_wer_pct": 420.0,
+          "mean_cer_pct": 119.49,
+          "mean_rtf": 0.106,
+          "mean_ms": 1020.34
+        },
+        "ml": {
+          "mean_wer_pct": 469.74,
+          "mean_cer_pct": 175.0,
+          "mean_rtf": 0.19,
+          "mean_ms": 1640.98
+        },
+        "hi": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 113.95,
+          "mean_rtf": 0.072,
+          "mean_ms": 654.82
+        }
+      }
+    },
+    {
+      "model": "fw-base-int8",
+      "engine": "faster_whisper",
+      "weight_size_mb": 76.47,
+      "load_ms": 2442.27,
+      "peak_ram_mb": 554.4,
+      "rss_mb": 278.6,
+      "cpu_pct": 49.3,
+      "mean_rtf": 0.163,
+      "mean_wer_pct": 75.62,
+      "mean_cer_pct": 69.13,
+      "latency": {
+        "mean_ms": 1528.02,
+        "median_ms": 1529.71,
+        "p95_ms": 1730.31,
+        "min_ms": 1104.78,
+        "max_ms": 2270.86
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 9.42,
+          "mean_cer_pct": 6.86,
+          "mean_rtf": 0.141,
+          "mean_ms": 1225.79
+        },
+        "ta": {
+          "mean_wer_pct": 68.69,
+          "mean_cer_pct": 17.31,
+          "mean_rtf": 0.151,
+          "mean_ms": 1664.19
+        },
+        "te": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 112.21,
+          "mean_rtf": 0.154,
+          "mean_ms": 1482.39
+        },
+        "ml": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 100.0,
+          "mean_rtf": 0.185,
+          "mean_ms": 1567.54
+        },
+        "hi": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 109.27,
+          "mean_rtf": 0.183,
+          "mean_ms": 1700.2
+        }
+      }
+    },
+    {
+      "model": "fw-small-int8",
+      "engine": "faster_whisper",
+      "weight_size_mb": 240.32,
+      "load_ms": 7059.96,
+      "peak_ram_mb": 634.8,
+      "rss_mb": 468.8,
+      "cpu_pct": 49.6,
+      "mean_rtf": 0.495,
+      "mean_wer_pct": 62.76,
+      "mean_cer_pct": 50.05,
+      "latency": {
+        "mean_ms": 4657.23,
+        "median_ms": 4690.08,
+        "p95_ms": 6690.69,
+        "min_ms": 3231.31,
+        "max_ms": 6694.55
+      },
+      "per_language": {
+        "en": {
+          "mean_wer_pct": 7.04,
+          "mean_cer_pct": 3.63,
+          "mean_rtf": 0.39,
+          "mean_ms": 3400.9
+        },
+        "ta": {
+          "mean_wer_pct": 45.59,
+          "mean_cer_pct": 11.37,
+          "mean_rtf": 0.435,
+          "mean_ms": 4781.15
+        },
+        "te": {
+          "mean_wer_pct": 100.0,
+          "mean_cer_pct": 117.52,
+          "mean_rtf": 0.697,
+          "mean_ms": 6692.62
+        },
+        "ml": {
+          "mean_wer_pct": 111.54,
+          "mean_cer_pct": 100.0,
+          "mean_rtf": 0.425,
+          "mean_ms": 3592.07
+        },
+        "hi": {
+          "mean_wer_pct": 49.62,
+          "mean_cer_pct": 17.76,
+          "mean_rtf": 0.529,
+          "mean_ms": 4819.4
+        }
+      }
+    }
+  ]
+}

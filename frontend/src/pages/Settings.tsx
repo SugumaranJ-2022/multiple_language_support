@@ -199,8 +199,11 @@ export function Settings() {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-500">
           <span>
-            CUDA Available: <strong>{modelStatus?.cuda_available ? 'Yes' : 'No (CPU mode)'}</strong> | Cached:{' '}
-            <strong>{modelStatus?.cached_models.join(', ') || 'None yet'}</strong>
+            Active: <strong>{modelStatus?.model_name || form.selected_model}</strong>
+            {modelStatus?.active_model_size_mb ? ` (${modelStatus.active_model_size_mb} MB)` : ''} | Engine:{' '}
+            <strong>{modelStatus?.engine || 'faster_whisper'}</strong> | Status:{' '}
+            <strong>{modelStatus?.state || 'unloaded'}</strong> | CUDA:{' '}
+            <strong>{modelStatus?.cuda_available ? 'Yes' : 'No (CPU)'}</strong>
           </span>
           <button
             type="button"

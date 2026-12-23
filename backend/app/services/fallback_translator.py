@@ -75,7 +75,9 @@ class FallbackTranslator:
     def __init__(self) -> None:
         self._available: bool | None = None
         self._model = None
+        self._ct2_translator = None
         self._tokenizer = None
+        self._fast_tokenizer = None
         self._it2_model = None
         self._it2_tokenizer = None
         self._it2_normalizer_factory = None
@@ -84,6 +86,15 @@ class FallbackTranslator:
 
     def is_available(self) -> bool:
         if self._available is None:
+            ct2_dir = settings.model_cache_path / "nllb-200-int8"
+            if (ct2_dir / "model.bin").exists() and (ct2_dir / "tokenizer.json").exists():
+                try:
+                    import ctranslate2  # noqa: F401
+                    from tokenizers import Tokenizer  # noqa: F401
+                    self._available = True
+                    return self._available
+                except ImportError:
+                    pass
             try:
                 import sentencepiece  # noqa: F401
                 import torch  # noqa: F401
@@ -92,6 +103,11 @@ class FallbackTranslator:
             except ImportError:
                 self._available = False
         return self._available
+
+    def is_loaded(self) -> bool:
+        return (self._ct2_translator is not None or self._model is not None) and (
+            self._fast_tokenizer is not None or self._tokenizer is not None
+        )
 
     def _resolve_indictrans2_path(self) -> Path | None:
         base = settings.model_cache_path / "indictrans2" / "models--ai4bharat--indictrans2-indic-en-dist-200M" / "snapshots"
@@ -199,14 +215,41 @@ class FallbackTranslator:
         return re.sub(r"\b([A-Za-z]+)'\1'([A-Za-z]+)\b", r"\1'\2", joined)
 
     def _ensure_loaded(self) -> None:
-        if self._model is not None and self._tokenizer is not None:
+        if self.is_loaded():
             return
         with self._lock:
-            if self._model is not None and self._tokenizer is not None:
+            if self.is_loaded():
                 return
-            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
             cache_dir = str(settings.model_cache_path / "nllb")
+            ct2_dir = settings.model_cache_path / "nllb-200-int8"
+            if (ct2_dir / "model.bin").exists():
+                import ctranslate2
+
+                logger.info(f"Loading permanent INT8 CTranslate2 NLLB-200 ({ct2_dir})...")
+                if (ct2_dir / "tokenizer.json").exists():
+                    from tokenizers import Tokenizer
+
+                    self._fast_tokenizer = Tokenizer.from_file(str(ct2_dir / "tokenizer.json"))
+                else:
+                    from transformers import AutoTokenizer
+
+                    self._tokenizer = AutoTokenizer.from_pretrained(
+                        self.MODEL_ID,
+                        cache_dir=cache_dir,
+                        local_files_only=True,
+                    )
+                self._ct2_translator = ctranslate2.Translator(
+                    str(ct2_dir),
+                    device="cpu",
+                    compute_type="int8",
+                    intra_threads=settings.NLLB_THREADS,
+                )
+                logger.info("Local CTranslate2 INT8 NLLB-200 model ready.")
+                return
+
+            from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
             logger.info(f"Loading local NLLB-200 fallback model ({self.MODEL_ID})...")
             self._tokenizer = AutoTokenizer.from_pretrained(
                 self.MODEL_ID,
@@ -278,8 +321,6 @@ class FallbackTranslator:
             )
 
         try:
-            import torch
-
             sentences = [s.strip() for s in SENTENCE_SPLIT_RE.split(stripped) if s.strip()]
             if not sentences:
                 sentences = [stripped]
@@ -298,7 +339,62 @@ class FallbackTranslator:
                             source_language_id=nllb_src,
                         )
                 raise nllb_exc
-            assert self._tokenizer is not None and self._model is not None
+            assert (self._fast_tokenizer is not None or self._tokenizer is not None) and (
+                self._ct2_translator is not None or self._model is not None
+            )
+
+            if self._ct2_translator is not None:
+                parts: list[str] = []
+                for s in sentences:
+                    sl = (
+                        "en"
+                        if not any(rx.search(s) for rx in (TAMIL_RE, TELUGU_RE, KANNADA_RE, MALAYALAM_RE, DEVANAGARI_RE))
+                        else infer_lang_code_from_script(s, hint=resolved_src)
+                    )
+                    if sl == tgt_code:
+                        parts.append(s)
+                        continue
+                    lang_tok = INDICTRANS2_LANG_CODES.get(sl, nllb_src)
+                    if self._fast_tokenizer is not None:
+                        enc = self._fast_tokenizer.encode(s, add_special_tokens=False)
+                        src_tokens = [lang_tok] + enc.tokens[:510] + ["</s>"]
+                    else:
+                        assert self._tokenizer is not None
+                        self._tokenizer.src_lang = lang_tok
+                        src_tokens = self._tokenizer.convert_ids_to_tokens(
+                            self._tokenizer.encode(s, truncation=True, max_length=512)
+                        )
+                    out = self._ct2_translator.translate_batch(
+                        [src_tokens],
+                        target_prefix=[[nllb_tgt]],
+                        beam_size=settings.NLLB_BEAM_SIZE,
+                        max_decoding_length=256,
+                    )
+                    hyp = out[0].hypotheses[0]
+                    if hyp and hyp[0] == nllb_tgt:
+                        hyp = hyp[1:]
+                    if self._fast_tokenizer is not None:
+                        ids = [
+                            self._fast_tokenizer.token_to_id(t)
+                            for t in hyp
+                            if self._fast_tokenizer.token_to_id(t) is not None
+                        ]
+                        parts.append(self._fast_tokenizer.decode(ids, skip_special_tokens=True).strip())
+                    else:
+                        assert self._tokenizer is not None
+                        parts.append(
+                            self._tokenizer.decode(
+                                self._tokenizer.convert_tokens_to_ids(hyp), skip_special_tokens=True
+                            ).strip()
+                        )
+                translated = " ".join(p for p in parts if p).strip()
+                return FallbackTranslationResult(
+                    available=True,
+                    translated_text=translated,
+                    source_language_id=nllb_src,
+                )
+
+            import torch
 
             tgt_token_id = self._tokenizer.convert_tokens_to_ids(nllb_tgt)
             if len(sentences) == 1:

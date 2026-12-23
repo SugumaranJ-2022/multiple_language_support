@@ -1,0 +1,3 @@
+# Automated benchmarking dependencies
+-r requirements-cpu.txt
+sacrebleu>=2.4.0

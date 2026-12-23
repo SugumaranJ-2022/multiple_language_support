@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.core.config import settings
 from app.schemas.api_schemas import HealthResponse
+from app.services.fallback_translator import fallback_translator
 from app.services.language_detector import SUPPORTED_LANGUAGES
 from app.services.model_manager import model_manager
 
@@ -28,6 +29,7 @@ async def readiness_check() -> dict:
         "model_name": status.model_name,
         "state": status.state,
         "device": status.device,
+        "translator_ready": fallback_translator.is_loaded(),
         "output_language": "en",
     }
 

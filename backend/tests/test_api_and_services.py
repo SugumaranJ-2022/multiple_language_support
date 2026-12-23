@@ -229,12 +229,20 @@ def test_streaming_session_gap_tracking_and_cleanup():
 
 
 def test_websocket_continuous_streaming_real_audio(client: TestClient):
-    audio_path = Path(__file__).resolve().parents[2] / "test_audio" / "ex11_all_five.wav"
-    if not audio_path.exists():
-        pytest.skip("ex11_all_five.wav not present")
+    repo_root = Path(__file__).resolve().parents[2]
+    audio_path = repo_root / "test_audio" / "ex11_all_five.wav"
+    if audio_path.exists():
+        processed = decode_audio_file(audio_path)
+        samples = processed.samples
+    else:
+        corpus_dir = Path(__file__).resolve().parents[1] / "benchmark_corpus_150"
+        en_clip = corpus_dir / "en_01.mp3"
+        ta_clip = corpus_dir / "ta_01.mp3"
+        if not en_clip.exists() or not ta_clip.exists():
+            pytest.skip("Neither ex11_all_five.wav nor benchmark_corpus_150 clips present")
+        samples = np.concatenate([decode_audio_file(en_clip).samples, decode_audio_file(ta_clip).samples])
 
-    processed = decode_audio_file(audio_path)
-    pcm16 = (np.clip(processed.samples, -1.0, 1.0) * 32767.0).astype(np.int16).tobytes()
+    pcm16 = (np.clip(samples, -1.0, 1.0) * 32767.0).astype(np.int16).tobytes()
     frame_bytes = 3200 * 2  # 200ms frames
 
     with client.websocket_connect("/ws/translate") as ws:
@@ -258,6 +266,7 @@ def test_websocket_continuous_streaming_real_audio(client: TestClient):
 
         seen_trans_final = False
         seen_xlate_final = False
+        all_english: list[str] = []
         completed = None
         for _ in range(150):
             msg = ws.receive_json()
@@ -265,6 +274,8 @@ def test_websocket_continuous_streaming_real_audio(client: TestClient):
                 seen_trans_final = True
             elif msg["type"] == "translation_final":
                 seen_xlate_final = True
+                if msg.get("english_text"):
+                    all_english.append(msg["english_text"])
             elif msg["type"] == "session_completed":
                 completed = msg
                 break
@@ -275,7 +286,11 @@ def test_websocket_continuous_streaming_real_audio(client: TestClient):
         assert completed["gap_count"] == 0
         assert completed["output_language"] == "en"
         assert len(completed["original_text"]) > 0
-        assert "project" in completed["english_text"].lower()
+        combined_english = " ".join(all_english) + " " + completed["english_text"]
+        if audio_path.exists():
+            assert "project" in combined_english.lower()
+        else:
+            assert "chennai" in combined_english.lower() or "computer science" in combined_english.lower()
 
 
 def test_text_translation_endpoint(client):

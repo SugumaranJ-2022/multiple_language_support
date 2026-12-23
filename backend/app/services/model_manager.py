@@ -10,8 +10,11 @@ import ctranslate2
 import numpy as np
 from faster_whisper import WhisperModel
 
-from app.core.config import SupportedWhisperModel, settings
+from app.core.config import SupportedModelProfile, SupportedSTTEngine, SupportedWhisperModel, settings
 from app.core.logging import logger
+from app.engines.whisper_cpp_engine import WHISPER_CPP_CATALOG, whisper_cpp_engine
+from app.optimization.hardware_detector import detect_hardware
+from app.optimization.model_inspector import inspect_installed_models
 from app.services.metrics import get_system_ram_mb
 
 ModelState = Literal["unloaded", "loading", "ready", "error"]
@@ -59,6 +62,49 @@ MODEL_CATALOG = [
     },
 ]
 
+PERFORMANCE_PROFILES: dict[str, dict] = {
+    "ultra_lite": {
+        "id": "ultra_lite",
+        "name": "Ultra Lite Mode",
+        "engine": "whisper_cpp",
+        "model": "tiny-q5_1",
+        "approx_size_mb": 32.2,
+        "translation_mode": "single_model",
+        "priority": "Minimum storage and memory",
+        "accuracy_note": "Experimental",
+    },
+    "lite": {
+        "id": "lite",
+        "name": "Lite Mode",
+        "engine": "whisper_cpp",
+        "model": "base-q5_1",
+        "approx_size_mb": 59.7,
+        "translation_mode": "single_model",
+        "priority": "Lightweight deployment",
+        "accuracy_note": "Good for English; experimental for Indic",
+    },
+    "balanced": {
+        "id": "balanced",
+        "name": "Balanced Mode",
+        "engine": "whisper_cpp",
+        "model": "small-q5_1",
+        "approx_size_mb": 190.0,
+        "translation_mode": "single_model",
+        "priority": "Accuracy and performance balance",
+        "accuracy_note": "Below 200 MB target",
+    },
+    "high_accuracy": {
+        "id": "high_accuracy",
+        "name": "High Accuracy Mode",
+        "engine": "faster_whisper",
+        "model": "small",
+        "approx_size_mb": 240.0,
+        "translation_mode": "auto",
+        "priority": "Recognition and translation correctness",
+        "accuracy_note": "Production default (permanent INT8 when converted)",
+    },
+}
+
 
 @dataclass
 class ModelStatusInfo:
@@ -72,21 +118,38 @@ class ModelStatusInfo:
     load_time_ms: float | None = None
     error_message: str | None = None
     cached_models: list[str] = field(default_factory=list)
+    engine: str = "faster_whisper"
+    profile: str = "high_accuracy"
+    active_model_size_mb: float | None = None
 
 
 class ModelManager:
-    """Manages Faster-Whisper model lifecycle, caching, device fallback, and concurrency."""
+    """Manages Faster-Whisper & whisper.cpp lifecycle, permanent INT8 caching, device fallback, and concurrency."""
 
     def __init__(self) -> None:
         self._model: WhisperModel | None = None
+        self._preview_model: WhisperModel | None = None
+        self._routed_models: dict[str, WhisperModel] = {}
         self._model_name: str = settings.WHISPER_MODEL
+        self._engine: SupportedSTTEngine = settings.STT_ENGINE
+        self._profile: SupportedModelProfile = settings.MODEL_PROFILE
         self._state: ModelState = "unloaded"
         self._device: str = "cpu"
         self._compute_type: str = settings.CPU_COMPUTE_TYPE
         self._load_time_ms: float | None = None
+        self._active_model_size_mb: float | None = None
         self._error_message: str | None = None
-        self._lock = asyncio.Lock()
-        self._inference_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_INFERENCE)
+        self._lock: asyncio.Lock | None = None
+        self._lock_loop: asyncio.AbstractEventLoop | None = None
+        self._inference_semaphore: asyncio.Semaphore | None = None
+        self._sem_loop: asyncio.AbstractEventLoop | None = None
+
+    def _get_lock(self) -> asyncio.Lock:
+        loop = asyncio.get_running_loop()
+        if self._lock is None or self._lock_loop is not loop:
+            self._lock = asyncio.Lock()
+            self._lock_loop = loop
+        return self._lock
 
     @staticmethod
     def is_cuda_available() -> bool:
@@ -113,7 +176,30 @@ class ModelManager:
             for item in MODEL_CATALOG:
                 if item["id"] in name_lower and item["id"] not in found:
                     found.append(item["id"])
+        for cpp_key in whisper_cpp_engine.list_installed_models():
+            if cpp_key not in found:
+                found.append(cpp_key)
         return found
+
+    def _resolve_ct2_model_arg(self, model_name: str, compute_type: str) -> tuple[str, float | None]:
+        """Prefer permanent INT8 CTranslate2 directory on disk when available."""
+        cache_dir = settings.model_cache_path
+        if compute_type.startswith("int8"):
+            int8_dir = cache_dir / f"whisper-{model_name}-int8"
+            if (int8_dir / "model.bin").exists():
+                size_mb = round(
+                    sum(p.stat().st_size for p in int8_dir.rglob("*") if p.is_file()) / (1024.0 * 1024.0),
+                    2,
+                )
+                return str(int8_dir), size_mb
+        hf_dir = cache_dir / f"models--Systran--faster-whisper-{model_name}"
+        if hf_dir.exists():
+            size_mb = round(
+                sum(p.stat().st_size for p in hf_dir.rglob("*") if p.is_file()) / (1024.0 * 1024.0),
+                2,
+            )
+            return model_name, size_mb
+        return model_name, None
 
     def get_status(self) -> ModelStatusInfo:
         return ModelStatusInfo(
@@ -127,19 +213,43 @@ class ModelManager:
             load_time_ms=self._load_time_ms,
             error_message=self._error_message,
             cached_models=self.list_cached_models(),
+            engine=self._engine,
+            profile=self._profile,
+            active_model_size_mb=self._active_model_size_mb,
         )
+
+    @property
+    def active_engine(self) -> str:
+        return self._engine
+
+    @property
+    def active_profile(self) -> str:
+        return self._profile
+
+    def get_storage_summary(self) -> dict:
+        info = inspect_installed_models()
+        info["active_engine"] = self._engine
+        info["active_profile"] = self._profile
+        info["active_model"] = self._model_name
+        info["active_model_size_mb"] = self._active_model_size_mb
+        return info
+
+    def get_hardware_summary(self) -> dict:
+        return detect_hardware().to_dict()
 
     def _load_sync(self, model_name: SupportedWhisperModel, preferred_device: str | None = None) -> None:
         self._unload_sync()
         self._state = "loading"
         self._model_name = model_name
+        self._engine = "faster_whisper"
         self._error_message = None
 
         device, compute_type = self._resolve_device_and_compute(preferred_device)
+        model_arg, size_mb = self._resolve_ct2_model_arg(model_name, compute_type)
         start = time.perf_counter()
         try:
             self._model = WhisperModel(
-                model_name,
+                model_arg,
                 device=device,
                 compute_type=compute_type,
                 cpu_threads=settings.CPU_THREADS,
@@ -148,13 +258,15 @@ class ModelManager:
             )
             self._device = device
             self._compute_type = compute_type
+            self._active_model_size_mb = size_mb
         except Exception as exc:
             if device == "cuda":
                 logger.warning(f"CUDA model initialization failed ({exc}); falling back to CPU INT8.")
                 device = "cpu"
                 compute_type = settings.CPU_COMPUTE_TYPE
+                model_arg, size_mb = self._resolve_ct2_model_arg(model_name, compute_type)
                 self._model = WhisperModel(
-                    model_name,
+                    model_arg,
                     device=device,
                     compute_type=compute_type,
                     cpu_threads=settings.CPU_THREADS,
@@ -163,6 +275,7 @@ class ModelManager:
                 )
                 self._device = device
                 self._compute_type = compute_type
+                self._active_model_size_mb = size_mb
             else:
                 self._state = "error"
                 self._error_message = (
@@ -172,55 +285,160 @@ class ModelManager:
                 )
                 raise
 
-        # Warm up with 0.5s of silence so first real inference is fast
-        try:
-            silence = np.zeros(int(settings.SAMPLE_RATE * 0.5), dtype=np.float32)
-            segments, _ = self._model.transcribe(
-                silence, task="translate", beam_size=1, temperature=0.0, vad_filter=False
-            )
-            list(segments)
-        except Exception:
-            pass
+        if settings.ENABLE_MODEL_WARMUP:
+            try:
+                silence = np.zeros(int(settings.SAMPLE_RATE * 0.5), dtype=np.float32)
+                segments, _ = self._model.transcribe(
+                    silence, task="translate", beam_size=1, temperature=0.0, vad_filter=False
+                )
+                list(segments)
+            except Exception:
+                pass
 
         self._load_time_ms = round((time.perf_counter() - start) * 1000.0, 2)
         self._state = "ready"
         logger.info(
-            f"Model '{model_name}' ready on device={self._device} ({self._compute_type}) in {self._load_time_ms}ms"
+            f"Model '{model_name}' ready on engine=faster_whisper device={self._device} ({self._compute_type}) "
+            f"in {self._load_time_ms}ms (weights={self._active_model_size_mb} MB)"
         )
+
+    def _load_whisper_cpp_sync(self, ggml_key: str) -> None:
+        self._unload_sync()
+        self._state = "loading"
+        self._engine = "whisper_cpp"
+        self._model_name = ggml_key
+        self._error_message = None
+        try:
+            load_ms = whisper_cpp_engine.load(ggml_key, n_threads=settings.CPU_THREADS)
+            resolved = whisper_cpp_engine.resolve_ggml_path(ggml_key)
+            self._active_model_size_mb = (
+                round(resolved.stat().st_size / (1024.0 * 1024.0), 2) if resolved else None
+            )
+            self._device = "cpu"
+            self._compute_type = WHISPER_CPP_CATALOG.get(ggml_key, {}).get("quantization", "Q5_1")
+            self._load_time_ms = load_ms
+            self._state = "ready"
+        except Exception as exc:
+            self._state = "error"
+            self._error_message = str(exc)
+            raise
 
     def _unload_sync(self) -> None:
         if self._model is not None:
             del self._model
             self._model = None
-            gc.collect()
+        if self._preview_model is not None:
+            del self._preview_model
+            self._preview_model = None
+        if self._routed_models:
+            self._routed_models.clear()
+        gc.collect()
+        whisper_cpp_engine.unload()
         self._state = "unloaded"
+
+    def get_routed_model_sync(self, detected_lang: str | None) -> tuple[WhisperModel, str]:
+        """Auto Mode routing without unloading/reloading per sentence: en -> base-int8, Indic/unknown -> small-int8."""
+        target: SupportedWhisperModel = "base" if detected_lang == "en" else "small"
+        if self._model is not None and self._model_name == target and self._state == "ready":
+            return self._model, target
+        if target in self._routed_models:
+            return self._routed_models[target], target
+
+        device, compute_type = self._resolve_device_and_compute("cpu")
+        model_arg, _ = self._resolve_ct2_model_arg(target, compute_type)
+        m = WhisperModel(
+            model_arg,
+            device=device,
+            compute_type=compute_type,
+            cpu_threads=settings.CPU_THREADS,
+            download_root=str(settings.model_cache_path),
+            local_files_only=settings.MODEL_OFFLINE_MODE,
+        )
+        self._routed_models[target] = m
+        logger.info(f"Auto Mode cached '{target}' ({compute_type}) for lang={detected_lang or 'auto'}.")
+        return m, target
+
+    def get_preview_model_sync(self) -> WhisperModel | None:
+        """Lazily load lightweight Stage-1 preview model (whisper-tiny-int8) when available."""
+        if not settings.ENABLE_FAST_PREVIEW or self._engine != "faster_whisper":
+            return None
+        if self._preview_model is not None:
+            return self._preview_model
+        preview_dir = settings.model_cache_path / settings.PREVIEW_MODEL_DIR
+        if not (preview_dir / "model.bin").exists():
+            return None
+        try:
+            self._preview_model = WhisperModel(
+                str(preview_dir),
+                device="cpu",
+                compute_type="int8",
+                cpu_threads=min(2, settings.CPU_THREADS),
+                local_files_only=True,
+            )
+            logger.info(f"Stage-1 fast preview model ready ({settings.PREVIEW_MODEL_DIR}).")
+        except Exception as exc:
+            logger.warning(f"Stage-1 preview model skipped ({exc}).")
+            self._preview_model = None
+        return self._preview_model
 
     async def ensure_loaded(
         self,
         model_name: SupportedWhisperModel | None = None,
         preferred_device: str | None = None,
-    ) -> WhisperModel:
-        async with self._lock:
+    ) -> WhisperModel | None:
+        async with self._get_lock():
+            if self._engine == "whisper_cpp" and model_name is None:
+                if self._state == "ready" and whisper_cpp_engine._model is not None:
+                    return None
+                prof = PERFORMANCE_PROFILES.get(self._profile, PERFORMANCE_PROFILES["balanced"])
+                await asyncio.to_thread(self._load_whisper_cpp_sync, prof["model"])
+                return None
+
             if model_name is None and self._model is not None and self._state == "ready":
                 return self._model
             target_model: SupportedWhisperModel = model_name or self._model_name or settings.WHISPER_MODEL  # type: ignore[assignment]
+            if target_model in WHISPER_CPP_CATALOG:
+                target_model = settings.WHISPER_MODEL
             if self._model is not None and self._model_name == target_model and self._state == "ready":
                 return self._model
             await asyncio.to_thread(self._load_sync, target_model, preferred_device)
             assert self._model is not None
             return self._model
 
+    async def switch_profile(
+        self,
+        profile: SupportedModelProfile,
+        preferred_device: str | None = None,
+    ) -> ModelStatusInfo:
+        if profile == "auto":
+            hw = detect_hardware()
+            if hw.cuda_available:
+                profile = "high_accuracy"
+            elif hw.available_ram_mb > 0 and hw.available_ram_mb < 1500:
+                profile = "lite"
+            else:
+                profile = "high_accuracy"
+
+        spec = PERFORMANCE_PROFILES[profile]
+        async with self._get_lock():
+            self._profile = profile
+            if spec["engine"] == "whisper_cpp":
+                await asyncio.to_thread(self._load_whisper_cpp_sync, spec["model"])
+            else:
+                await asyncio.to_thread(self._load_sync, spec["model"], preferred_device)
+            return self.get_status()
+
     async def switch_model(
         self,
         model_name: SupportedWhisperModel,
         preferred_device: str | None = None,
     ) -> ModelStatusInfo:
-        async with self._lock:
+        async with self._get_lock():
             await asyncio.to_thread(self._load_sync, model_name, preferred_device)
             return self.get_status()
 
     async def unload(self) -> None:
-        async with self._lock:
+        async with self._get_lock():
             await asyncio.to_thread(self._unload_sync)
 
     def recommend_model(
@@ -300,6 +518,10 @@ class ModelManager:
 
     @property
     def inference_semaphore(self) -> asyncio.Semaphore:
+        loop = asyncio.get_running_loop()
+        if self._inference_semaphore is None or self._sem_loop is not loop:
+            self._inference_semaphore = asyncio.Semaphore(settings.MAX_CONCURRENT_INFERENCE)
+            self._sem_loop = loop
         return self._inference_semaphore
 
 

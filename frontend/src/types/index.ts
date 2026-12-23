@@ -87,6 +87,9 @@ export interface ModelStatus {
   load_time_ms: number | null;
   error_message: string | null;
   cached_models: string[];
+  engine?: string;
+  profile?: string;
+  active_model_size_mb?: number | null;
 }
 
 export interface Segment {

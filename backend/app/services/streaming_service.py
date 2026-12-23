@@ -12,6 +12,7 @@ import numpy as np
 from app.core.config import settings
 from app.core.security import cleanup_temp_files, create_safe_temp_file
 from app.services.audio_processor import decode_pcm16_bytes
+from app.services.english_validator import validate_english_output
 from app.services.fallback_translator import fallback_translator
 from app.services.model_manager import model_manager
 from app.services.quality_validator import validate_translation_quality
@@ -162,7 +163,7 @@ class StreamingSession:
     created_at: float = field(default_factory=time.monotonic)
     work_event: asyncio.Event = field(default_factory=asyncio.Event)
     step_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-    translation_queue: asyncio.Queue[TranslationJob] = field(default_factory=asyncio.Queue)
+    translation_queue: asyncio.Queue[TranslationJob] = field(default_factory=lambda: asyncio.Queue(maxsize=16))
 
     @property
     def sample_rate(self) -> int:
@@ -316,30 +317,49 @@ class StreamingSession:
 
         # Preliminary update while continuous speech is still growing
         if cut_samples is None:
+            if self.state != "recording" or is_final_flush:
+                return events
             now = time.monotonic()
-            min_prelim_samples = int(1.5 * self.sample_rate)
+            min_prelim_samples = int(0.9 * self.sample_rate)
             if (
                 self.enable_partials
                 and not model_manager.inference_semaphore.locked()
                 and total_unprocessed_samples >= min_prelim_samples
-                and (now - self.last_partial_at) >= 1.5
+                and (now - self.last_partial_at) >= 0.9
                 and self.queued_seconds < self.max_window_seconds
             ):
                 self.last_partial_at = now
-                max_preview_bytes = int(4.0 * self.bytes_per_second)
+                max_preview_bytes = int(2.0 * self.bytes_per_second)
                 buf_tail = bytes(self.unprocessed_buffer[-max_preview_bytes:])
                 preview_bytes = (self.overlap_tail + buf_tail) if len(buf_tail) < max_preview_bytes else buf_tail
                 processed = decode_pcm16_bytes(preview_bytes, sample_rate=self.sample_rate)
-                res = await speech_engine.transcribe_source_audio(
-                    samples=processed.samples,
-                    duration_seconds=processed.duration_seconds,
-                    is_silent=processed.is_silent,
-                    language_override=self.language_override,
-                    vad_enabled=self.vad_enabled,
-                    vad_threshold=self.vad_threshold,
-                    silence_duration_ms=self.silence_duration_ms,
-                    beam_size=1,
-                )
+                preview_model = await asyncio.to_thread(model_manager.get_preview_model_sync)
+                if preview_model is not None:
+                    res = await asyncio.to_thread(
+                        speech_engine._run_source_transcribe_sync,
+                        preview_model,
+                        processed.samples,
+                        processed.duration_seconds,
+                        None if (not self.language_override or self.language_override == "auto") else self.language_override,
+                        False,
+                        self.vad_threshold,
+                        self.silence_duration_ms,
+                        1,
+                        None,
+                        False,
+                    )
+                else:
+                    res = await speech_engine.transcribe_source_audio(
+                        samples=processed.samples,
+                        duration_seconds=processed.duration_seconds,
+                        is_silent=processed.is_silent,
+                        language_override=self.language_override,
+                        vad_enabled=self.vad_enabled,
+                        vad_threshold=self.vad_threshold,
+                        silence_duration_ms=self.silence_duration_ms,
+                        beam_size=1,
+                        detect_sliding_window=False,
+                    )
                 if res.original_text:
                     hyp = deduplicate_overlap(self.finalized_original_text, res.original_text)
                     if hyp:
@@ -366,19 +386,6 @@ class StreamingSession:
                                 proc_ms=res.processing_time_ms,
                             )
                         )
-                        await self.translation_queue.put(
-                            TranslationJob(
-                                segment_id=self.active_partial_segment_id,
-                                revision=self.partial_revision,
-                                original_text=hyp,
-                                detected_language=primary_lang,
-                                confidence=conf,
-                                samples=None,  # Non-blocking NLLB-200 preview
-                                start_time=start_s,
-                                end_time=end_s,
-                                is_final=False,
-                            )
-                        )
             return events
 
         # Committed slice at silence endpoint, max window, or final flush
@@ -400,18 +407,55 @@ class StreamingSession:
             return events
 
         prompt_ctx = self.finalized_original_text[-120:].strip() if (had_overlap and self.finalized_original_text) else None
+        if settings.ENABLE_CONTEXTUAL_VOCABULARY and settings.CONTEXTUAL_VOCABULARY:
+            # Avoid applying prompts on te/ml where prompts can induce repetition loops
+            hint = self.detected_languages[0] if self.detected_languages else None
+            if hint not in ("te", "ml"):
+                vocab = settings.CONTEXTUAL_VOCABULARY.strip()
+                prompt_ctx = f"{vocab}. {prompt_ctx}".strip() if prompt_ctx else vocab
         processed = decode_pcm16_bytes(infer_bytes, sample_rate=self.sample_rate)
-        res = await speech_engine.transcribe_source_audio(
-            samples=processed.samples,
-            duration_seconds=processed.duration_seconds,
-            is_silent=processed.is_silent,
-            language_override=self.language_override,
-            vad_enabled=self.vad_enabled,
-            vad_threshold=self.vad_threshold,
-            silence_duration_ms=self.silence_duration_ms,
-            beam_size=self.beam_size,
-            initial_prompt=prompt_ctx,
-        )
+        # Reuse confident single detected language on short final flush tails (<= 3.0s)
+        # to avoid an extra ~3.3s encoder language-detection pass after Stop is clicked.
+        effective_lang = self.language_override
+        if (
+            is_final_flush
+            and (not effective_lang or effective_lang == "auto")
+            and processed.duration_seconds <= 3.0
+            and len(self.detected_languages) == 1
+        ):
+            effective_lang = self.detected_languages[0]
+
+        if settings.ENABLE_AUTO_MODEL_ROUTING and model_manager.active_engine == "faster_whisper":
+            route_hint = effective_lang if (effective_lang and effective_lang != "auto") else (
+                self.detected_languages[0] if len(self.detected_languages) == 1 else None
+            )
+            routed_model, _ = await asyncio.to_thread(model_manager.get_routed_model_sync, route_hint)
+            res = await asyncio.to_thread(
+                speech_engine._run_source_transcribe_sync,
+                routed_model,
+                processed.samples,
+                processed.duration_seconds,
+                None if (not effective_lang or effective_lang == "auto") else effective_lang,
+                self.vad_enabled,
+                self.vad_threshold,
+                self.silence_duration_ms,
+                self.beam_size,
+                prompt_ctx,
+                False,
+            )
+        else:
+            res = await speech_engine.transcribe_source_audio(
+                samples=processed.samples,
+                duration_seconds=processed.duration_seconds,
+                is_silent=processed.is_silent,
+                language_override=effective_lang,
+                vad_enabled=self.vad_enabled,
+                vad_threshold=self.vad_threshold,
+                silence_duration_ms=self.silence_duration_ms,
+                beam_size=self.beam_size,
+                initial_prompt=prompt_ctx,
+                detect_sliding_window=False,
+            )
 
         self.finalized_samples = self.processed_samples
         self.preliminary_original_text = ""
@@ -439,6 +483,44 @@ class StreamingSession:
                         proc_ms=res.processing_time_ms,
                     )
                 )
+                # Immediate English bypass: skip translation_queue completely for confirmed English-only segments
+                tgt = (self.target_language or "en").split("-")[0].lower()
+                if tgt == "en" and primary_lang == "en":
+                    val_en = validate_english_output(deduped)
+                    if val_en.is_valid_english:
+                        en_out = normalize_english_text(
+                            val_en.cleaned_text, grammar_correction=self.grammar_correction
+                        )
+                        deduped_en = deduplicate_overlap(self.finalized_english_text, en_out)
+                        if deduped_en:
+                            self.finalized_english_text = f"{self.finalized_english_text} {deduped_en}".strip()
+                            self.preliminary_english_text = ""
+                            self.sequence += 1
+                            events.append(
+                                {
+                                    "type": "translation_final",
+                                    "protocol_version": self.protocol_version,
+                                    "session_id": self.session_id,
+                                    "segment_id": seg_id,
+                                    "sequence": self.sequence,
+                                    "revision": 1,
+                                    "detected_language": "en",
+                                    "detected_languages": list(self.detected_languages),
+                                    "output_language": self.target_language,
+                                    "start_time": start_s,
+                                    "end_time": end_s,
+                                    "original_text": deduped,
+                                    "english_text": deduped_en,
+                                    "full_final_english": self.finalized_english_text,
+                                    "confidence": conf,
+                                    "validation_status": "valid",
+                                    "is_final": True,
+                                    "processing_time_ms": 0.1,
+                                    "model_name": model_manager.get_status().model_name,
+                                }
+                            )
+                        return events
+
                 await self.translation_queue.put(
                     TranslationJob(
                         segment_id=seg_id,

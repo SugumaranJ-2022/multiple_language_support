@@ -1,0 +1,91 @@
+{
+  "ws_paced_10s": {
+    "mode": "paced",
+    "audio_dur_s": 8.66,
+    "frames_sent": 44,
+    "gap_count": 0,
+    "first_partial_ms": 8804.74,
+    "final_trans_after_stop_ms": 4857.38,
+    "final_xlate_after_stop_ms": 11998.18,
+    "total_wall_ms": 20799.02,
+    "rtf": 2.402,
+    "detected_languages": [
+      "en"
+    ]
+  },
+  "ws_burst_19s": {
+    "mode": "burst",
+    "audio_dur_s": 19.25,
+    "frames_sent": 97,
+    "gap_count": 0,
+    "first_partial_ms": 6812.91,
+    "final_trans_after_stop_ms": 15408.12,
+    "final_xlate_after_stop_ms": 17049.58,
+    "total_wall_ms": 17125.26,
+    "rtf": 0.89,
+    "detected_languages": [
+      "en",
+      "ta"
+    ]
+  },
+  "corpus_150_whisper_small_int8": {
+    "model": "whisper-small-int8",
+    "clips": 150,
+    "load_ms": 8560.27,
+    "peak_ram_mb": 1847.4,
+    "rss_mb": 684.7,
+    "cpu_pct": 24.6,
+    "overall_mean_wer_pct": 67.62,
+    "overall_mean_cer_pct": 46.07,
+    "overall_mean_rtf": 0.944,
+    "overall_mean_ms": 8750.06,
+    "lang_detect_accuracy_pct": 99.33,
+    "per_language": {
+      "en": {
+        "clips": 30,
+        "timeouts": 0,
+        "mean_wer_pct": 4.94,
+        "mean_cer_pct": 3.3,
+        "mean_rtf": 0.987,
+        "mean_ms": 9304.32,
+        "lang_detect_accuracy_pct": 100.0
+      },
+      "hi": {
+        "clips": 30,
+        "timeouts": 0,
+        "mean_wer_pct": 55.48,
+        "mean_cer_pct": 22.43,
+        "mean_rtf": 1.002,
+        "mean_ms": 9056.32,
+        "lang_detect_accuracy_pct": 100.0
+      },
+      "ml": {
+        "clips": 30,
+        "timeouts": 0,
+        "mean_wer_pct": 112.14,
+        "mean_cer_pct": 100.52,
+        "mean_rtf": 1.008,
+        "mean_ms": 8307.04,
+        "lang_detect_accuracy_pct": 100.0
+      },
+      "ta": {
+        "clips": 30,
+        "timeouts": 0,
+        "mean_wer_pct": 64.84,
+        "mean_cer_pct": 16.03,
+        "mean_rtf": 0.933,
+        "mean_ms": 9779.74,
+        "lang_detect_accuracy_pct": 100.0
+      },
+      "te": {
+        "clips": 30,
+        "timeouts": 0,
+        "mean_wer_pct": 100.71,
+        "mean_cer_pct": 88.08,
+        "mean_rtf": 0.789,
+        "mean_ms": 7302.9,
+        "lang_detect_accuracy_pct": 96.67
+      }
+    }
+  }
+}

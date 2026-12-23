@@ -8,8 +8,16 @@ import numpy as np
 
 from app.core.config import SupportedWhisperModel, settings
 from app.core.logging import logger
+from app.engines.whisper_cpp_engine import whisper_cpp_engine
 from app.services.english_validator import validate_english_output
-from app.services.fallback_translator import fallback_translator, has_native_indic_script
+from app.services.fallback_translator import (
+    DEVANAGARI_RE,
+    MALAYALAM_RE,
+    TAMIL_RE,
+    TELUGU_RE,
+    fallback_translator,
+    has_native_indic_script,
+)
 from app.services.language_detector import LanguageMetadata, build_language_metadata
 from app.services.model_manager import model_manager
 from app.services.text_processor import count_words_and_chars, normalize_english_text
@@ -82,6 +90,7 @@ class SpeechEngine:
         model_name: SupportedWhisperModel | None = None,
         beam_size: int | None = None,
         initial_prompt: str | None = None,
+        detect_sliding_window: bool = True,
     ) -> SourceTranscriptionResult:
         """Stage 1: Transcribe audio in its original spoken language (Tamil, Telugu, Malayalam, Hindi, English)."""
         if is_silent:
@@ -115,6 +124,7 @@ class SpeechEngine:
                 use_silence_ms,
                 use_beam,
                 initial_prompt,
+                detect_sliding_window,
             )
 
     def _run_source_transcribe_sync(
@@ -128,8 +138,41 @@ class SpeechEngine:
         silence_duration_ms: int,
         beam_size: int,
         initial_prompt: str | None = None,
+        detect_sliding_window: bool = True,
     ) -> SourceTranscriptionResult:
         start_time = time.perf_counter()
+        if model is None and model_manager.active_engine == "whisper_cpp":
+            res = whisper_cpp_engine.transcribe(
+                samples,
+                task="transcribe",
+                language=lang_param,
+                beam_size=beam_size,
+                temperature=0.0,
+            )
+            status_info = model_manager.get_status()
+            cpp_segments = [
+                TranscribedSegment(
+                    segment_index=s.segment_index,
+                    start_time=s.start_time,
+                    end_time=s.end_time,
+                    detected_language=s.detected_language,
+                    language_probability=None,
+                    original_text=s.text,
+                )
+                for s in res.segments
+            ]
+            codes = [lang_param] if lang_param and lang_param in SUPPORTED_LANG_CODES else []
+            return SourceTranscriptionResult(
+                original_text=res.text,
+                segments=cpp_segments,
+                language_metadata=build_language_metadata(codes, None),
+                audio_duration_seconds=round(duration_seconds, 2),
+                processing_time_ms=res.processing_time_ms,
+                model_name=status_info.model_name,
+                model_device=status_info.device,
+                status="completed" if res.text else "no_speech",
+            )
+
         vad_params = (
             {
                 "threshold": vad_threshold,
@@ -140,6 +183,16 @@ class SpeechEngine:
             if vad_enabled
             else None
         )
+
+        # Sliding-window audio language detection for long auto-detect audio (> 12s)
+        # Skipped for short/streaming chunks so real-time latency stays low.
+        if detect_sliding_window and lang_param is None and duration_seconds > 12.0:
+            spans = self._detect_sliding_window_spans(model, samples, window_sec=8.0)
+            distinct_langs = {sp[2] for sp in spans if sp[2] in SUPPORTED_LANG_CODES}
+            if len(distinct_langs) > 1:
+                return self._decode_multi_language_spans(
+                    model, samples, spans, duration_seconds, vad_enabled, vad_params, beam_size, initial_prompt, start_time
+                )
 
         segments_gen, info = model.transcribe(
             samples,
@@ -189,11 +242,32 @@ class SpeechEngine:
             txt = (seg.text or "").strip()
             if not txt:
                 continue
-            seg_lang = global_lang
-            seg_prob = global_prob
 
-            if seg_lang not in ("unknown", "uncertain") and seg_lang not in detected_codes:
-                detected_codes.append(seg_lang)
+            # Segment-level script & mixed-language detection (prevents whole-audio language locking)
+            seg_langs: list[str] = []
+            if TAMIL_RE.search(txt):
+                seg_langs.append("ta")
+            if TELUGU_RE.search(txt):
+                seg_langs.append("te")
+            if MALAYALAM_RE.search(txt):
+                seg_langs.append("ml")
+            if DEVANAGARI_RE.search(txt):
+                seg_langs.append("hi")
+
+            has_latin = any("a" <= ch.lower() <= "z" for ch in txt)
+            if seg_langs:
+                seg_lang = seg_langs[0]
+                if has_latin and "en" not in seg_langs:
+                    seg_langs.append("en")
+            else:
+                seg_lang = "en" if (has_latin and global_lang == "en") else global_lang
+                if seg_lang not in ("unknown", "uncertain"):
+                    seg_langs.append(seg_lang)
+
+            seg_prob = global_prob
+            for code in seg_langs:
+                if code not in ("unknown", "uncertain") and code not in detected_codes:
+                    detected_codes.append(code)
 
             texts.append(txt)
             transcribed_segments.append(
@@ -225,6 +299,115 @@ class SpeechEngine:
             status="completed" if combined else "no_speech",
         )
 
+    @staticmethod
+    def _detect_sliding_window_spans(
+        model,
+        samples: np.ndarray,
+        window_sec: float = 5.0,
+        conf_threshold: float = 0.45,
+    ) -> list[tuple[int, int, str, float]]:
+        """Detect language per 5s audio window and merge contiguous same-language spans."""
+        sr = settings.SAMPLE_RATE
+        win_samples = int(window_sec * sr)
+        total = len(samples)
+        raw_spans: list[tuple[int, int, str, float]] = []
+
+        for start in range(0, total, win_samples):
+            end = min(total, start + win_samples)
+            chunk = samples[start:end]
+            if len(chunk) < int(1.0 * sr):
+                if raw_spans:
+                    s0, _, l0, p0 = raw_spans[-1]
+                    raw_spans[-1] = (s0, end, l0, p0)
+                break
+            try:
+                lang, prob, _ = model.detect_language(chunk)
+                if lang not in SUPPORTED_LANG_CODES or prob < conf_threshold:
+                    lang = raw_spans[-1][2] if raw_spans else "uncertain"
+                if raw_spans and raw_spans[-1][2] == lang:
+                    s0, _, _, p0 = raw_spans[-1]
+                    raw_spans[-1] = (s0, end, lang, max(p0, float(prob)))
+                else:
+                    raw_spans.append((start, end, lang, float(prob)))
+            except Exception:
+                continue
+        return raw_spans
+
+    def _decode_multi_language_spans(
+        self,
+        model,
+        samples: np.ndarray,
+        spans: list[tuple[int, int, str, float]],
+        duration_seconds: float,
+        vad_enabled: bool,
+        vad_params: dict | None,
+        beam_size: int,
+        initial_prompt: str | None,
+        start_time: float,
+    ) -> SourceTranscriptionResult:
+        sr = settings.SAMPLE_RATE
+        detected_codes: list[str] = []
+        transcribed_segments: list[TranscribedSegment] = []
+        texts: list[str] = []
+        probs: list[float] = []
+        seg_idx = 0
+
+        for s_start, s_end, sp_lang, sp_prob in spans:
+            chunk = samples[s_start:s_end]
+            lang_arg = sp_lang if sp_lang in SUPPORTED_LANG_CODES else None
+            segs, _ = model.transcribe(
+                chunk,
+                task="transcribe",
+                language=lang_arg,
+                word_timestamps=False,
+                vad_filter=vad_enabled,
+                vad_parameters=vad_params,
+                beam_size=beam_size,
+                temperature=0.0,
+                repetition_penalty=1.10,
+                no_repeat_ngram_size=3,
+                initial_prompt=initial_prompt,
+                condition_on_previous_text=False,
+                no_speech_threshold=0.80,
+                log_prob_threshold=-1.2,
+            )
+            offset_s = float(s_start) / float(sr)
+            for seg in segs:
+                txt = (seg.text or "").strip()
+                if not txt:
+                    continue
+                if sp_lang in SUPPORTED_LANG_CODES and sp_lang not in detected_codes:
+                    detected_codes.append(sp_lang)
+                probs.append(sp_prob)
+                texts.append(txt)
+                transcribed_segments.append(
+                    TranscribedSegment(
+                        segment_index=seg_idx,
+                        start_time=round(offset_s + float(seg.start), 2),
+                        end_time=round(offset_s + float(seg.end), 2),
+                        detected_language=sp_lang,
+                        language_probability=round(float(sp_prob), 3),
+                        original_text=txt,
+                        avg_logprob=getattr(seg, "avg_logprob", None),
+                    )
+                )
+                seg_idx += 1
+
+        elapsed_ms = round((time.perf_counter() - start_time) * 1000.0, 2)
+        status_info = model_manager.get_status()
+        combined = " ".join(texts).strip()
+        mean_prob = round(sum(probs) / len(probs), 3) if probs else None
+        return SourceTranscriptionResult(
+            original_text=combined,
+            segments=transcribed_segments,
+            language_metadata=build_language_metadata(detected_codes, mean_prob),
+            audio_duration_seconds=round(duration_seconds, 2),
+            processing_time_ms=elapsed_ms,
+            model_name=status_info.model_name,
+            model_device=status_info.device,
+            status="completed" if combined else "no_speech",
+        )
+
     async def translate_text_or_audio(
         self,
         original_text: str,
@@ -248,11 +431,32 @@ class SpeechEngine:
         if detected_lang == "en" and val_direct.is_valid_english:
             return normalize_english_text(val_direct.cleaned_text, grammar_correction=grammar_correction), "valid"
 
-        # Prefer non-blocking local NLLB-200 first when text is in a matching native Indic script
-        # (or for text-only partials) so Stage 2 does not contend for Whisper's inference semaphore.
+        use_single_model = (
+            settings.TRANSLATION_MODE == "single_model"
+            or (settings.TRANSLATION_MODE == "auto" and model_manager.active_engine == "whisper_cpp")
+        )
+
+        # In single-model mode, prefer direct Whisper task='translate' on the already-loaded model
+        # and avoid loading the separate IndicTrans2/NLLB model unless fallback is explicitly needed.
+        if use_single_model and samples is not None and len(samples) >= int(0.3 * settings.SAMPLE_RATE):
+            model = await model_manager.ensure_loaded()
+            async with model_manager.inference_semaphore:
+                alt_text = await asyncio.to_thread(self._direct_whisper_translate_sync, model, samples)
+            alt_val = validate_english_output(alt_text)
+            if alt_val.is_valid_english:
+                return (
+                    normalize_english_text(alt_val.cleaned_text, grammar_correction=grammar_correction),
+                    "valid",
+                )
+
+        # Prefer non-blocking local IndicTrans2 / NLLB-200 first when text is in a matching native Indic script
+        # (and NOT garbled/truncated STT garbage) so Stage 2 does not contend for Whisper's inference semaphore.
+        is_garbled = self._is_garbled_indic_transcript(stripped, detected_lang, samples)
         nllb_attempted = False
         if (
-            enable_fallback
+            not use_single_model
+            and not is_garbled
+            and enable_fallback
             and fallback_translator.is_available()
             and (samples is None or has_native_indic_script(stripped, detected_lang))
         ):
@@ -292,10 +496,34 @@ class SpeechEngine:
         if val_direct.is_valid_english:
             return normalize_english_text(val_direct.cleaned_text, grammar_correction=grammar_correction), "valid"
 
-        return "Unable to reliably translate this speech segment.", "uncertain"
+        return "Low recognition confidence. Please speak clearly and try again.", "uncertain"
+
+    @staticmethod
+    def _is_garbled_indic_transcript(text: str, lang: str, samples: np.ndarray | None) -> bool:
+        """Detect garbled/truncated Indic STT (e.g. Telugu consonant-cluster noise) so we fall back to Whisper translate."""
+        if lang == "en" or samples is None:
+            return False
+        dur_s = float(len(samples)) / float(settings.SAMPLE_RATE)
+        # Too few characters/words for a multi-second audio clip
+        if dur_s >= 3.5 and (len(text) < 18 or len(text.split()) < 3):
+            return True
+        # Excessive Indic virama (halant) ratio indicates garbled consonant clusters
+        virama_count = sum(text.count(v) for v in ("్", "்", "्", "്"))
+        if len(text) >= 6 and (virama_count / max(1, len(text))) > 0.22:
+            return True
+        return False
 
     @staticmethod
     def _direct_whisper_translate_sync(model, samples: np.ndarray) -> str:
+        if model is None and model_manager.active_engine == "whisper_cpp":
+            res = whisper_cpp_engine.transcribe(
+                samples,
+                task="translate",
+                language=None,
+                beam_size=settings.BEAM_SIZE,
+                temperature=0.0,
+            )
+            return res.text
         segs, _ = model.transcribe(
             samples,
             task="translate",
@@ -374,6 +602,49 @@ class SpeechEngine:
         enable_fallback: bool,
     ) -> SpeechTranslationResult:
         start_time = time.perf_counter()
+
+        if model is None and model_manager.active_engine == "whisper_cpp":
+            res = whisper_cpp_engine.transcribe(
+                samples,
+                task="translate",
+                language=lang_param,
+                beam_size=settings.BEAM_SIZE,
+                temperature=0.0,
+            )
+            status_info = model_manager.get_status()
+            val = validate_english_output(res.text)
+            cleaned = (
+                normalize_english_text(val.cleaned_text, grammar_correction=grammar_correction)
+                if val.is_valid_english
+                else res.text
+            )
+            wc, cc = count_words_and_chars(cleaned)
+            cpp_segs = [
+                TranslatedSegment(
+                    segment_index=s.segment_index,
+                    start_time=s.start_time,
+                    end_time=s.end_time,
+                    detected_language=s.detected_language,
+                    language_probability=None,
+                    english_text=s.text,
+                    validation_status="valid" if val.is_valid_english else "uncertain",
+                    is_final=True,
+                )
+                for s in res.segments
+            ]
+            codes = [lang_param] if lang_param and lang_param in SUPPORTED_LANG_CODES else []
+            return SpeechTranslationResult(
+                english_text=cleaned,
+                segments=cpp_segs,
+                language_metadata=build_language_metadata(codes, None),
+                audio_duration_seconds=round(duration_seconds, 2),
+                processing_time_ms=res.processing_time_ms,
+                model_name=status_info.model_name,
+                model_device=status_info.device,
+                word_count=wc,
+                character_count=cc,
+                status="completed" if cleaned else "no_speech",
+            )
 
         vad_params = (
             {

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.core.config import SupportedWhisperModel
+from app.core.config import SupportedModelProfile, SupportedWhisperModel
 
 
 class HealthResponse(BaseModel):
@@ -26,10 +26,18 @@ class ModelStatusResponse(BaseModel):
     load_time_ms: float | None = None
     error_message: str | None = None
     cached_models: list[str] = []
+    engine: str = "faster_whisper"
+    profile: str = "high_accuracy"
+    active_model_size_mb: float | None = None
 
 
 class ModelLoadRequest(BaseModel):
     model_name: SupportedWhisperModel
+    preferred_device: Literal["auto", "cpu", "cuda"] | None = None
+
+
+class ProfileLoadRequest(BaseModel):
+    profile: SupportedModelProfile
     preferred_device: Literal["auto", "cpu", "cuda"] | None = None
 
 

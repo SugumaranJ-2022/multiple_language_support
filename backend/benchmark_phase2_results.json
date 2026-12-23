@@ -1,0 +1,133 @@
+{
+  "threads_benchmark": [
+    {
+      "threads": 1,
+      "load_ms": 13485.23,
+      "mean_ms": 7623.28,
+      "mean_rtf": 0.795
+    },
+    {
+      "threads": 2,
+      "load_ms": 6812.78,
+      "mean_ms": 3836.42,
+      "mean_rtf": 0.398
+    },
+    {
+      "threads": 3,
+      "load_ms": 6388.74,
+      "mean_ms": 3989.85,
+      "mean_rtf": 0.412
+    },
+    {
+      "threads": 4,
+      "load_ms": 6531.81,
+      "mean_ms": 3895.22,
+      "mean_rtf": 0.404
+    }
+  ],
+  "beams_benchmark": [
+    {
+      "beam_size": 1,
+      "mean_wer_pct": 60.33,
+      "mean_cer_pct": 49.97,
+      "mean_ms": 4061.55,
+      "mean_rtf": 0.44
+    },
+    {
+      "beam_size": 2,
+      "mean_wer_pct": 58.9,
+      "mean_cer_pct": 52.11,
+      "mean_ms": 4701.1,
+      "mean_rtf": 0.515
+    },
+    {
+      "beam_size": 3,
+      "mean_wer_pct": 57.84,
+      "mean_cer_pct": 46.29,
+      "mean_ms": 5532.34,
+      "mean_rtf": 0.599
+    },
+    {
+      "beam_size": 5,
+      "mean_wer_pct": 57.84,
+      "mean_cer_pct": 46.29,
+      "mean_ms": 6244.17,
+      "mean_rtf": 0.681
+    }
+  ],
+  "pipelines_benchmark": [
+    {
+      "pipeline": "B: Faster-Whisper INT8 + NLLB-200 CT2 INT8",
+      "xlate_load_ms": 12579.86,
+      "mean_stt_ms": 5088.26,
+      "mean_xlate_ms": 950.65,
+      "mean_total_ms": 6038.92,
+      "mean_rtf": 0.637,
+      "outputs": [
+        {
+          "lang": "ta",
+          "en": "Hello my name is Sukumar I am a third year student in the college of mesh arithmetic at Chennai"
+        },
+        {
+          "lang": "hi",
+          "en": "Hello, my name is Sukumaran, and I am studying computer science at Asaram College in Chinnai."
+        }
+      ]
+    },
+    {
+      "pipeline": "C: Faster-Whisper INT8 direct translate",
+      "xlate_load_ms": 0.0,
+      "mean_stt_ms": 0.0,
+      "mean_xlate_ms": 6815.88,
+      "mean_total_ms": 6815.88,
+      "mean_rtf": 0.721,
+      "outputs": [
+        {
+          "lang": "ta",
+          "en": "Greetings! My name is Sukumaran. I am studying in Kannini Araviyal, Moondramandu, Kalluri."
+        },
+        {
+          "lang": "hi",
+          "en": "Namaste, My name is Sukumaran and I am studying computer science at Chennai A S R M college."
+        }
+      ]
+    },
+    {
+      "pipeline": "D: Whisper.cpp base-q5_1 + NLLB-200 CT2 INT8",
+      "xlate_load_ms": 12579.86,
+      "mean_stt_ms": 2766.23,
+      "mean_xlate_ms": 536.73,
+      "mean_total_ms": 3302.97,
+      "mean_rtf": 0.342,
+      "outputs": [
+        {
+          "lang": "ta",
+          "en": "Hello, my Bair Sukumar I am studying for a third degree in eye science in Kollamiri, Chennai."
+        },
+        {
+          "lang": "hi",
+          "en": "Namaste, Myra Nam Sukhumaran hai, And me Chennai ke asaram college me computer science ki padai kar raha hum."
+        }
+      ]
+    }
+  ],
+  "mixed_language_segmentation": {
+    "duration_s": 27.79,
+    "detected_languages": [
+      "en"
+    ],
+    "is_mixed_language": false,
+    "segment_langs": [
+      "en",
+      "en",
+      "en",
+      "en",
+      "en",
+      "en",
+      "en"
+    ]
+  },
+  "rss_mb": 1514.3,
+  "peak_ram_mb": 1793.5,
+  "cpu_pct": 42.6
+}

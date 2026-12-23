@@ -1,0 +1,6 @@
+# Offline model conversion dependencies (CTranslate2 / Transformers)
+ctranslate2>=4.5.0
+transformers>=4.46.0
+torch>=2.5.0
+sentencepiece>=0.2.0
+huggingface-hub>=0.26.0

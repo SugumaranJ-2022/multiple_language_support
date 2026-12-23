@@ -1,0 +1,336 @@
+{
+  "en_01_trace": [
+    {
+      "t_ms": 2104.95,
+      "after_stop_ms": -6695.63,
+      "type": "transcription_partial",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-partial-1",
+      "seq": 1,
+      "text": "Hello."
+    },
+    {
+      "t_ms": 2105.92,
+      "after_stop_ms": -6694.66,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 3263.98,
+      "after_stop_ms": -5536.6,
+      "type": "transcription_partial",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-partial-1",
+      "seq": 2,
+      "text": "My name is Arun and..."
+    },
+    {
+      "t_ms": 3267.88,
+      "after_stop_ms": -5532.7,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 4480.93,
+      "after_stop_ms": -4319.65,
+      "type": "transcription_partial",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-partial-1",
+      "seq": 3,
+      "text": "is Arun and I am calling from Jeff."
+    },
+    {
+      "t_ms": 4484.69,
+      "after_stop_ms": -4315.89,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 5665.63,
+      "after_stop_ms": -3134.95,
+      "type": "transcription_partial",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-partial-1",
+      "seq": 4,
+      "text": "Calling from Chennai to confirm up."
+    },
+    {
+      "t_ms": 5668.44,
+      "after_stop_ms": -3132.13,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 6921.53,
+      "after_stop_ms": -1879.05,
+      "type": "transcription_partial",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-partial-1",
+      "seq": 5,
+      "text": "to confirm our project review meeting."
+    },
+    {
+      "t_ms": 6925.34,
+      "after_stop_ms": -1875.24,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 8801.81,
+      "after_stop_ms": 1.23,
+      "type": "processing_status",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 13411.23,
+      "after_stop_ms": 4610.66,
+      "type": "transcription_final",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-seg-1",
+      "seq": 6,
+      "text": "Hello, My name is Arun and I am calling from "
+    },
+    {
+      "t_ms": 13411.87,
+      "after_stop_ms": 4611.29,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 13412.68,
+      "after_stop_ms": 4612.1,
+      "type": "translation_final",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-seg-1",
+      "seq": 7,
+      "text": "Hello, My name is Arun and I am calling from "
+    },
+    {
+      "t_ms": 13413.11,
+      "after_stop_ms": 4612.54,
+      "type": "language_detected",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": ""
+    },
+    {
+      "t_ms": 19328.26,
+      "after_stop_ms": 10527.69,
+      "type": "transcription_final",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-seg-2",
+      "seq": 8,
+      "text": "Morning Lichten"
+    },
+    {
+      "t_ms": 19328.76,
+      "after_stop_ms": 10528.18,
+      "type": "translation_final",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": "4f526197-ca76-432d-90d6-d50e8eeda59a-seg-2",
+      "seq": 9,
+      "text": "Morning Lichten"
+    },
+    {
+      "t_ms": 19329.12,
+      "after_stop_ms": 10528.54,
+      "type": "session_completed",
+      "session_id": "4f526197-ca76-432d-90d6-d50e8eeda59a",
+      "segment_id": null,
+      "seq": null,
+      "text": "Hello, My name is Arun and I am calling from "
+    }
+  ],
+  "en_01_5x_runs": [
+    {
+      "file": "en_01.mp3",
+      "audio_dur_s": 8.66,
+      "gap_count": 0,
+      "first_partial_ms": 2104.95,
+      "last_trans_after_stop_ms": 10527.69,
+      "last_xlate_after_stop_ms": 10528.18,
+      "completed_after_stop_ms": 10528.54,
+      "max_bypass_overhead_ms": 1.45,
+      "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+    },
+    {
+      "file": "en_01.mp3",
+      "audio_dur_s": 8.66,
+      "gap_count": 0,
+      "first_partial_ms": 2288.77,
+      "last_trans_after_stop_ms": 7720.46,
+      "last_xlate_after_stop_ms": 7721.01,
+      "completed_after_stop_ms": 7721.54,
+      "max_bypass_overhead_ms": 0.98,
+      "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+    },
+    {
+      "file": "en_01.mp3",
+      "audio_dur_s": 8.66,
+      "gap_count": 0,
+      "first_partial_ms": 2302.71,
+      "last_trans_after_stop_ms": 8088.05,
+      "last_xlate_after_stop_ms": 8088.73,
+      "completed_after_stop_ms": 8089.15,
+      "max_bypass_overhead_ms": 1.05,
+      "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+    },
+    {
+      "file": "en_01.mp3",
+      "audio_dur_s": 8.66,
+      "gap_count": 0,
+      "first_partial_ms": 2357.32,
+      "last_trans_after_stop_ms": 9219.34,
+      "last_xlate_after_stop_ms": 9219.81,
+      "completed_after_stop_ms": 9220.17,
+      "max_bypass_overhead_ms": 1.42,
+      "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+    },
+    {
+      "file": "en_01.mp3",
+      "audio_dur_s": 8.66,
+      "gap_count": 0,
+      "first_partial_ms": 3219.17,
+      "last_trans_after_stop_ms": 9006.38,
+      "last_xlate_after_stop_ms": 9006.96,
+      "completed_after_stop_ms": 9007.56,
+      "max_bypass_overhead_ms": 1.37,
+      "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+    }
+  ],
+  "en_01_5x_summary": {
+    "first_partial_median_ms": 2302.71,
+    "first_partial_max_ms": 3219.17,
+    "final_xlate_median_ms": 9006.96,
+    "final_xlate_max_ms": 10528.18,
+    "bypass_overhead_median_ms": 1.37
+  },
+  "model_comparison": [
+    {
+      "model": "whisper-small-int8",
+      "switch_ms": 7050.95,
+      "en": {
+        "file": "en_01.mp3",
+        "audio_dur_s": 8.66,
+        "gap_count": 0,
+        "first_partial_ms": 2309.71,
+        "last_trans_after_stop_ms": 8613.82,
+        "last_xlate_after_stop_ms": 8614.4,
+        "completed_after_stop_ms": 8614.78,
+        "max_bypass_overhead_ms": 1.54,
+        "english_text": "Hello, My name is Arun and I am calling from Chennai to confirm our project review meeting tomorrow. Morning Lichten."
+      },
+      "ta": {
+        "file": "ta_01.mp3",
+        "audio_dur_s": 10.58,
+        "gap_count": 0,
+        "first_partial_ms": 2385.6,
+        "last_trans_after_stop_ms": 7185.94,
+        "last_xlate_after_stop_ms": 8610.87,
+        "completed_after_stop_ms": 8611.45,
+        "max_bypass_overhead_ms": 1424.93,
+        "english_text": "Hello, my name is Sukkumaran and I am studying Computer Science at the IISC Chennai for three years."
+      }
+    },
+    {
+      "model": "whisper-base-int8",
+      "switch_ms": 2487.45,
+      "en": {
+        "file": "en_01.mp3",
+        "audio_dur_s": 8.66,
+        "gap_count": 0,
+        "first_partial_ms": 2506.27,
+        "last_trans_after_stop_ms": 1754.63,
+        "last_xlate_after_stop_ms": 1755.09,
+        "completed_after_stop_ms": 1755.51,
+        "max_bypass_overhead_ms": 1.14,
+        "english_text": "Hello, my name is Arun and I am calling from Chennai to confirm a project review meeting tomorrow. Morning, Lich Den."
+      },
+      "ta": {
+        "file": "ta_01.mp3",
+        "audio_dur_s": 10.58,
+        "gap_count": 0,
+        "first_partial_ms": 2107.74,
+        "last_trans_after_stop_ms": 2995.63,
+        "last_xlate_after_stop_ms": 4290.98,
+        "completed_after_stop_ms": 4291.46,
+        "max_bypass_overhead_ms": 1295.35,
+        "english_text": "Hello, my name is Sugumaran, I am from Chennai, Yasharam Kalur."
+      }
+    },
+    {
+      "model": "whisper-tiny-int8",
+      "switch_ms": 1539.84,
+      "en": {
+        "file": "en_01.mp3",
+        "audio_dur_s": 8.66,
+        "gap_count": 0,
+        "first_partial_ms": 3101.32,
+        "last_trans_after_stop_ms": 1324.4,
+        "last_xlate_after_stop_ms": 1324.91,
+        "completed_after_stop_ms": 1325.3,
+        "max_bypass_overhead_ms": 1.55,
+        "english_text": "Hello, my name is Arun and I am calling from Chennai to confirm a project review meeting tomorrow. Morning, let's them."
+      },
+      "ta": {
+        "file": "ta_01.mp3",
+        "audio_dur_s": 10.58,
+        "gap_count": 0,
+        "first_partial_ms": 2368.1,
+        "last_trans_after_stop_ms": 1553.17,
+        "last_xlate_after_stop_ms": 3144.72,
+        "completed_after_stop_ms": 3145.36,
+        "max_bypass_overhead_ms": 1591.55,
+        "english_text": "Hello, my name is Sukaryn, I went to Esarium and I was getting a little tired and I was having a hard time with my computer."
+      }
+    },
+    {
+      "model": "whisper-base-q5",
+      "switch_ms": 892.59,
+      "en": {
+        "file": "en_01.mp3",
+        "audio_dur_s": 8.66,
+        "gap_count": 0,
+        "first_partial_ms": 7589.56,
+        "last_trans_after_stop_ms": 13079.99,
+        "last_xlate_after_stop_ms": 17572.41,
+        "completed_after_stop_ms": 17572.91,
+        "max_bypass_overhead_ms": 4492.42,
+        "english_text": "Hello, my name is Arun and I am calling from Chennai to confirm a project review meeting tomorrow. Morning, Lich Den."
+      },
+      "ta": {
+        "file": "ta_01.mp3",
+        "audio_dur_s": 10.58,
+        "gap_count": 0,
+        "first_partial_ms": 5659.8,
+        "last_trans_after_stop_ms": 4915.59,
+        "last_xlate_after_stop_ms": 10072.46,
+        "completed_after_stop_ms": 10073.14,
+        "max_bypass_overhead_ms": 5156.87,
+        "english_text": "Come, my name is Sukhumaran. I am a mother of Jesus, God and I have studied three things."
+      }
+    }
+  ]
+}
