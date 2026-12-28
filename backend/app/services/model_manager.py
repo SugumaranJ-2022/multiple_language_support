@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import gc
+import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Iterator, Literal
 
 import ctranslate2
 import numpy as np
@@ -130,6 +132,10 @@ class ModelManager:
         self._model: WhisperModel | None = None
         self._preview_model: WhisperModel | None = None
         self._routed_models: dict[str, WhisperModel] = {}
+        self._routed_load_times_ms: dict[str, float] = {}
+        self._active_refs: dict[str, int] = {}
+        self._last_used_at: dict[str, float] = {}
+        self._thread_lock = threading.RLock()
         self._model_name: str = settings.WHISPER_MODEL
         self._engine: SupportedSTTEngine = settings.STT_ENGINE
         self._profile: SupportedModelProfile = settings.MODEL_PROFILE
@@ -324,29 +330,103 @@ class ModelManager:
             raise
 
     def _unload_sync(self) -> None:
-        if self._model is not None:
-            del self._model
-            self._model = None
-        if self._preview_model is not None:
-            del self._preview_model
-            self._preview_model = None
-        if self._routed_models:
-            self._routed_models.clear()
-        gc.collect()
-        whisper_cpp_engine.unload()
-        self._state = "unloaded"
+        with self._thread_lock:
+            if self._model is not None:
+                del self._model
+                self._model = None
+            if self._preview_model is not None:
+                del self._preview_model
+                self._preview_model = None
+            if self._routed_models:
+                self._routed_models.clear()
+            self._active_refs.clear()
+            self._last_used_at.clear()
+            gc.collect()
+            whisper_cpp_engine.unload()
+            self._state = "unloaded"
 
-    def get_routed_model_sync(self, detected_lang: str | None) -> tuple[WhisperModel, str]:
-        """Auto Mode routing without unloading/reloading per sentence: en -> base-int8, Indic/unknown -> small-int8."""
-        target: SupportedWhisperModel = "base" if detected_lang == "en" else "small"
-        if self._model is not None and self._model_name == target and self._state == "ready":
-            return self._model, target
-        if target in self._routed_models:
-            return self._routed_models[target], target
+    def acquire_model(self, model_key: str) -> None:
+        """Increment active reference count so a model cannot be unloaded mid-inference."""
+        with self._thread_lock:
+            self._active_refs[model_key] = self._active_refs.get(model_key, 0) + 1
+            self._last_used_at[model_key] = time.time()
 
+    def release_model(self, model_key: str) -> None:
+        """Decrement active reference count after inference completes."""
+        with self._thread_lock:
+            current = self._active_refs.get(model_key, 0)
+            self._active_refs[model_key] = max(0, current - 1)
+            self._last_used_at[model_key] = time.time()
+
+    @contextmanager
+    def use_model(self, model_key: str) -> Iterator[None]:
+        """Thread-safe guard preventing model eviction while an active request uses it."""
+        self.acquire_model(model_key)
+        try:
+            yield
+        finally:
+            self.release_model(model_key)
+
+    def unload_model(self, model_key: str) -> bool:
+        """Unload a specific cached model if no active request holds a reference."""
+        with self._thread_lock:
+            if self._active_refs.get(model_key, 0) > 0:
+                logger.warning(f"Skip unloading '{model_key}': active inference in progress.")
+                return False
+            removed = False
+            if model_key in self._routed_models:
+                del self._routed_models[model_key]
+                removed = True
+            if self._model is not None and self._model_name == model_key:
+                del self._model
+                self._model = None
+                self._state = "unloaded"
+                removed = True
+            if model_key == "preview" and self._preview_model is not None:
+                del self._preview_model
+                self._preview_model = None
+                removed = True
+            if removed:
+                gc.collect()
+                logger.info(f"Unloaded unused model '{model_key}' to free memory.")
+            return removed
+
+    def evict_unused_models(self, keep: set[str] | None = None, force: bool = False) -> list[str]:
+        """Evict least-recently-used unreferenced models when memory is constrained or on_demand."""
+        keep_set = keep or set()
+        strategy = settings.MODEL_LOADING_STRATEGY
+        _, avail_ram_mb = get_system_ram_mb()
+        low_ram = avail_ram_mb > 0 and avail_ram_mb < settings.LOW_MEMORY_THRESHOLD_MB
+        if not force and strategy != "on_demand" and not (strategy == "memory_aware" and low_ram):
+            return []
+
+        evicted: list[str] = []
+        with self._thread_lock:
+            candidates = sorted(
+                (k for k in list(self._routed_models.keys()) if k not in keep_set),
+                key=lambda k: self._last_used_at.get(k, 0.0),
+            )
+            for key in candidates:
+                if self.unload_model(key):
+                    evicted.append(key)
+        return evicted
+
+    def get_whisper_model_sync(self, target: Literal["base", "small"]) -> tuple[WhisperModel, float]:
+        """Thread-safe lazy loader for Whisper Base INT8 or Small INT8 with RAM-aware eviction."""
+        with self._thread_lock:
+            if self._model is not None and self._model_name == target and self._state == "ready":
+                self._last_used_at[target] = time.time()
+                return self._model, self._load_time_ms or 0.0
+            if target in self._routed_models:
+                self._last_used_at[target] = time.time()
+                return self._routed_models[target], self._routed_load_times_ms.get(target, 0.0)
+
+        self.evict_unused_models(keep={target})
+
+        t0 = time.perf_counter()
         device, compute_type = self._resolve_device_and_compute("cpu")
         model_arg, _ = self._resolve_ct2_model_arg(target, compute_type)
-        m = WhisperModel(
+        loaded = WhisperModel(
             model_arg,
             device=device,
             compute_type=compute_type,
@@ -354,9 +434,77 @@ class ModelManager:
             download_root=str(settings.model_cache_path),
             local_files_only=settings.MODEL_OFFLINE_MODE,
         )
-        self._routed_models[target] = m
-        logger.info(f"Auto Mode cached '{target}' ({compute_type}) for lang={detected_lang or 'auto'}.")
-        return m, target
+        load_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        with self._thread_lock:
+            if target not in self._routed_models:
+                self._routed_models[target] = loaded
+                self._routed_load_times_ms[target] = load_ms
+            self._last_used_at[target] = time.time()
+            logger.info(f"Lifecycle manager loaded Whisper '{target}' ({compute_type}) in {load_ms}ms.")
+            return self._routed_models[target], self._routed_load_times_ms[target]
+
+    def get_routed_model_sync(self, detected_lang: str | None) -> tuple[WhisperModel, str]:
+        """Auto Mode routing without unloading/reloading per sentence: en -> base-int8, Indic/unknown -> small-int8."""
+        target: Literal["base", "small"] = "base" if detected_lang == "en" else "small"
+        model, _ = self.get_whisper_model_sync(target)
+        return model, target
+
+    def get_all_model_statuses(self) -> dict:
+        """Return explicit readiness, active reference counts, and resource state for Base, Small, and NLLB."""
+        from app.services.fallback_translator import fallback_translator
+
+        _, avail_ram_mb = get_system_ram_mb()
+        with self._thread_lock:
+            base_loaded = (
+                (self._model is not None and self._model_name == "base" and self._state == "ready")
+                or ("base" in self._routed_models)
+            )
+            small_loaded = (
+                (self._model is not None and self._model_name == "small" and self._state == "ready")
+                or ("small" in self._routed_models)
+            )
+            nllb_loaded = fallback_translator.is_loaded()
+            loaded_models = [
+                name
+                for name, flag in (("base", base_loaded), ("small", small_loaded), ("nllb-200-int8", nllb_loaded))
+                if flag
+            ]
+            active_models = [k for k, v in self._active_refs.items() if v > 0]
+            return {
+                "loading_strategy": settings.MODEL_LOADING_STRATEGY,
+                "low_memory_threshold_mb": settings.LOW_MEMORY_THRESHOLD_MB,
+                "available_ram_mb": avail_ram_mb,
+                "loaded_models": loaded_models,
+                "active_models": active_models,
+                "active_refs": dict(self._active_refs),
+                "models": {
+                    "whisper_base_int8": {
+                        "model_id": "base",
+                        "quantization": "int8",
+                        "approx_size_mb": 76.47,
+                        "loaded": base_loaded,
+                        "active_requests": self._active_refs.get("base", 0),
+                        "load_time_ms": self._routed_load_times_ms.get("base"),
+                    },
+                    "whisper_small_int8": {
+                        "model_id": "small",
+                        "quantization": "int8",
+                        "approx_size_mb": 240.32,
+                        "loaded": small_loaded,
+                        "active_requests": self._active_refs.get("small", 0),
+                        "load_time_ms": self._routed_load_times_ms.get("small")
+                        or (self._load_time_ms if self._model_name == "small" else None),
+                    },
+                    "nllb_200_int8": {
+                        "model_id": "facebook/nllb-200-distilled-600M",
+                        "quantization": "int8",
+                        "approx_size_mb": 599.65,
+                        "available": fallback_translator.is_available(),
+                        "loaded": nllb_loaded,
+                        "active_requests": self._active_refs.get("nllb-200-int8", 0),
+                    },
+                },
+            }
 
     def get_preview_model_sync(self) -> WhisperModel | None:
         """Lazily load lightweight Stage-1 preview model (whisper-tiny-int8) when available."""

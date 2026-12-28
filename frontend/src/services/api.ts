@@ -206,3 +206,21 @@ export async function updateSettings(payload: AppSettings): Promise<AppSettings>
   const { data } = await api.put('/settings', payload);
   return data;
 }
+
+export async function processAudioV1(file: Blob, preferLowLatency = false) {
+  const form = new FormData();
+  form.append('file', file, 'audio.wav');
+  form.append('prefer_low_latency', String(preferLowLatency));
+  const { data } = await api.post('/v1/audio/process', form);
+  return data;
+}
+
+export async function fetchModelsStatusV1() {
+  const { data } = await api.get('/v1/models/status');
+  return data;
+}
+
+export async function fetchMetricsV1() {
+  const { data } = await api.get('/v1/metrics');
+  return data;
+}

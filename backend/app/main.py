@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import dev_eval, health, history, models, settings as settings_api, translation, websocket
+from app.api.v1 import router as v1_router
 from app.core.config import settings
 from app.core.logging import logger, request_id_ctx
 from app.database.session import init_db
@@ -21,10 +22,14 @@ from app.services.model_manager import model_manager
 
 
 async def _warmup_models() -> None:
-    """Preload Whisper, fast preview, and NLLB-200 in the background so the first utterance has zero cold-start delay."""
+    """Preload models according to MODEL_LOADING_STRATEGY and available RAM."""
+    if settings.MODEL_LOADING_STRATEGY in ("lazy", "on_demand") or not settings.ENABLE_MODEL_WARMUP:
+        logger.info(f"Skipping eager warmup (strategy={settings.MODEL_LOADING_STRATEGY}).")
+        return
     try:
         await model_manager.ensure_loaded()
-        await asyncio.to_thread(model_manager.get_preview_model_sync)
+        if settings.MODEL_LOADING_STRATEGY == "warm_cache":
+            await asyncio.to_thread(model_manager.get_preview_model_sync)
     except Exception as exc:
         logger.warning(f"Background Whisper warmup skipped: {exc}")
     try:
@@ -91,6 +96,7 @@ app.include_router(translation.router)
 app.include_router(history.router)
 app.include_router(settings_api.router)
 app.include_router(websocket.router)
+app.include_router(v1_router)
 if settings.APP_ENV != "production":
     app.include_router(dev_eval.router)
 

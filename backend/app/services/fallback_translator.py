@@ -9,15 +9,9 @@ from pathlib import Path
 
 from app.core.config import settings
 from app.core.logging import logger
+from app.utils.language_registry import WHISPER_TO_NLLB
 
-INDICTRANS2_LANG_CODES = {
-    "en": "eng_Latn",
-    "ta": "tam_Taml",
-    "te": "tel_Telu",
-    "kn": "kan_Knda",
-    "ml": "mal_Mlym",
-    "hi": "hin_Deva",
-}
+INDICTRANS2_LANG_CODES = dict(WHISPER_TO_NLLB)
 
 TAMIL_RE = re.compile(r"[\u0B80-\u0BFF]")
 TELUGU_RE = re.compile(r"[\u0C00-\u0C7F]")

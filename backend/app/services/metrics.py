@@ -154,3 +154,74 @@ class PerformanceTracker:
 
 
 performance_tracker = PerformanceTracker()
+
+
+class OrchestratorMetrics:
+    """Thread-safe MLOps metrics for model usage, switching frequency, latency, and success rates."""
+
+    def __init__(self) -> None:
+        self._total_requests = 0
+        self._success_count = 0
+        self._failure_count = 0
+        self._switch_count = 0
+        self._model_usage: dict[str, int] = {"base": 0, "small": 0}
+        self._transcription_ms: deque[float] = deque(maxlen=200)
+        self._translation_ms: deque[float] = deque(maxlen=200)
+        self._total_ms: deque[float] = deque(maxlen=200)
+        self._last_cpu_percent: float = 0.0
+
+    def record_request(
+        self,
+        selected_model: str,
+        retry_triggered: bool,
+        transcription_ms: float,
+        translation_ms: float,
+        total_ms: float,
+        success: bool,
+        cpu_percent: float = 0.0,
+    ) -> None:
+        self._total_requests += 1
+        if success:
+            self._success_count += 1
+        else:
+            self._failure_count += 1
+        if retry_triggered:
+            self._switch_count += 1
+        self._model_usage[selected_model] = self._model_usage.get(selected_model, 0) + 1
+        self._transcription_ms.append(transcription_ms)
+        self._translation_ms.append(translation_ms)
+        self._total_ms.append(total_ms)
+        self._last_cpu_percent = cpu_percent
+
+    @staticmethod
+    def _avg(values: deque[float]) -> float:
+        return round(sum(values) / len(values), 2) if values else 0.0
+
+    def snapshot(self) -> dict:
+        rss_mb, peak_rss_mb = get_process_memory_mb()
+        total_ram_mb, avail_ram_mb = get_system_ram_mb()
+        total = max(1, self._total_requests)
+        return {
+            "total_requests": self._total_requests,
+            "request_success_count": self._success_count,
+            "request_failure_count": self._failure_count,
+            "request_success_rate": round(self._success_count / total, 4) if self._total_requests else 1.0,
+            "request_failure_rate": round(self._failure_count / total, 4) if self._total_requests else 0.0,
+            "average_transcription_latency_ms": self._avg(self._transcription_ms),
+            "average_translation_latency_ms": self._avg(self._translation_ms),
+            "average_total_latency_ms": self._avg(self._total_ms),
+            "model_usage_frequency": dict(self._model_usage),
+            "model_switching_frequency": round(self._switch_count / total, 4) if self._total_requests else 0.0,
+            "model_switch_count": self._switch_count,
+            "resource_usage": {
+                "process_rss_mb": rss_mb,
+                "peak_rss_mb": peak_rss_mb,
+                "total_ram_mb": total_ram_mb,
+                "available_ram_mb": avail_ram_mb,
+                "last_cpu_percent": self._last_cpu_percent,
+                "logical_cpus": os.cpu_count() or 1,
+            },
+        }
+
+
+orchestrator_metrics = OrchestratorMetrics()

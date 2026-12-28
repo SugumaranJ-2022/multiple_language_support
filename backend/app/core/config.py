@@ -12,6 +12,7 @@ SupportedWhisperModel = Literal["tiny", "base", "small", "medium", "large-v3"]
 SupportedSTTEngine = Literal["faster_whisper", "whisper_cpp", "auto"]
 SupportedModelProfile = Literal["ultra_lite", "lite", "balanced", "high_accuracy", "auto"]
 SupportedTranslationMode = Literal["auto", "single_model", "dual_pipeline"]
+SupportedLoadingStrategy = Literal["lazy", "on_demand", "warm_cache", "memory_aware"]
 
 
 class Settings(BaseSettings):
@@ -39,6 +40,8 @@ class Settings(BaseSettings):
     MODEL_CACHE_DIR: str = "./models"
     MODEL_OFFLINE_MODE: bool = False
     TRANSLATION_MODE: SupportedTranslationMode = "auto"
+    MODEL_LOADING_STRATEGY: SupportedLoadingStrategy = "memory_aware"
+    LOW_MEMORY_THRESHOLD_MB: int = Field(default=1500, ge=256, le=32768)
     ENABLE_MODEL_WARMUP: bool = True
     ENABLE_FAST_PREVIEW: bool = True
     ENABLE_AUTO_MODEL_ROUTING: bool = False

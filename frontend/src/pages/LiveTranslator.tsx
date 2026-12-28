@@ -601,6 +601,27 @@ export function LiveTranslator() {
         onCancelStream={handleCancelStream}
       />
 
+      {/* Processing Lifecycle & Automatic Orchestration Status */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+          <span className="font-semibold text-indigo-600 dark:text-indigo-400">Pipeline:</span>
+          <span>
+            {recordingState === 'recording'
+              ? ws.wsState.translationStatus === 'translating'
+                ? 'Translating through NLLB'
+                : ws.wsState.processingStatus === 'transcribing'
+                  ? 'Transcribing speech'
+                  : 'Evaluating audio & detecting language'
+              : combinedFinalText
+                ? 'Completed · English translation completed successfully.'
+                : 'Ready · Automatic Base/Small Whisper + NLLB-200 orchestration'}
+          </span>
+        </div>
+        <span className="text-slate-500 dark:text-slate-400">
+          Auto Model: <strong>{modelStatus?.model_name ? `Whisper ${modelStatus.model_name.toUpperCase()} INT8` : 'Auto'}</strong>
+        </span>
+      </div>
+
       <div
         className={`grid gap-4 ${
           displayMode === 'both' ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'

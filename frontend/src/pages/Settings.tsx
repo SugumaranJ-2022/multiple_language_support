@@ -1,23 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Save, RotateCcw, Loader2, CheckCircle2, Mic, Square } from 'lucide-react';
+import { Save, RotateCcw, CheckCircle2, Mic, Square, Cpu } from 'lucide-react';
 import {
-  fetchModels,
+  fetchModelsStatusV1,
   fetchModelStatus,
   fetchSettings,
-  loadModel,
   updateSettings,
 } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { useMicrophone } from '../hooks/useMicrophone';
 import { AudioWaveform } from '../components/AudioWaveform';
-import type { AppSettings, ModelCatalogItem, ModelPreset, ModelStatus, WhisperModelId } from '../types';
-
-const PRESET_TO_MODEL: Record<ModelPreset, WhisperModelId> = {
-  fast: 'base',
-  balanced: 'small',
-  high_accuracy: 'medium',
-  maximum_accuracy: 'large-v3',
-};
+import type { AppSettings, ModelStatus } from '../types';
 
 const DEFAULT_SETTINGS: AppSettings = {
   selected_model: 'small',
@@ -42,10 +34,9 @@ const DEFAULT_SETTINGS: AppSettings = {
 
 export function Settings() {
   const [form, setForm] = useState<AppSettings>(DEFAULT_SETTINGS);
-  const [catalog, setCatalog] = useState<ModelCatalogItem[]>([]);
   const [modelStatus, setModelStatus] = useState<ModelStatus | null>(null);
+  const [v1Status, setV1Status] = useState<Record<string, unknown> | null>(null);
   const [saving, setSaving] = useState(false);
-  const [switchingModel, setSwitchingModel] = useState(false);
   const [testingMic, setTestingMic] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const { setTheme } = useTheme();
@@ -58,17 +49,9 @@ export function Settings() {
 
   useEffect(() => {
     fetchSettings().then(setForm).catch(() => {});
-    fetchModels().then((d) => setCatalog(d.models)).catch(() => {});
     fetchModelStatus().then(setModelStatus).catch(() => {});
+    fetchModelsStatusV1().then(setV1Status).catch(() => {});
   }, []);
-
-  const handlePresetChange = (preset: ModelPreset) => {
-    setForm({
-      ...form,
-      model_preset: preset,
-      selected_model: PRESET_TO_MODEL[preset],
-    });
-  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -80,20 +63,6 @@ export function Settings() {
       setNotice('Settings saved.');
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleLoadSelectedModel = async () => {
-    setSwitchingModel(true);
-    setNotice(null);
-    try {
-      const status = await loadModel(form.selected_model, form.preferred_device);
-      setModelStatus(status);
-      setNotice(`Whisper ${status.model_name} loaded on ${status.device.toUpperCase()}.`);
-    } catch {
-      setNotice('Unable to load the selected model. Check available RAM/disk or network.');
-    } finally {
-      setSwitchingModel(false);
     }
   };
 
@@ -131,53 +100,35 @@ export function Settings() {
       )}
 
       <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 space-y-4">
-        <h2 className="text-base font-semibold">AI Model &amp; Hardware</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div>
-            <label htmlFor="preset-select" className="block text-xs font-medium mb-1">
-              Performance Preset
-            </label>
-            <select
-              id="preset-select"
-              value={form.model_preset}
-              onChange={(e) => handlePresetChange(e.target.value as ModelPreset)}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm"
-            >
-              <option value="fast">Fast Mode (Base)</option>
-              <option value="balanced">Balanced Mode (Small)</option>
-              <option value="high_accuracy">High Accuracy (Medium)</option>
-              <option value="maximum_accuracy">Maximum Accuracy (Large V3)</option>
-            </select>
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold flex items-center gap-2">
+            <Cpu className="w-4 h-4 text-indigo-500" />
+            Intelligent Automatic Model Orchestration
+          </h2>
+          <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+            Target Output: English Only
+          </span>
+        </div>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          Models are selected automatically per utterance using audio quality, language signals, and available system memory. Manual model selection is disabled to ensure consistent accuracy.
+        </p>
 
-          <div>
-            <label htmlFor="model-select" className="block text-xs font-medium mb-1">
-              Whisper Model
-            </label>
-            <select
-              id="model-select"
-              value={form.selected_model}
-              onChange={(e) => setForm({ ...form, selected_model: e.target.value as WhisperModelId })}
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm"
-            >
-              {catalog.length > 0 ? (
-                catalog.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.name} (~{m.approx_size_mb} MB)
-                  </option>
-                ))
-              ) : (
-                <>
-                  <option value="tiny">Whisper Tiny</option>
-                  <option value="base">Whisper Base</option>
-                  <option value="small">Whisper Small</option>
-                  <option value="medium">Whisper Medium</option>
-                  <option value="large-v3">Whisper Large V3</option>
-                </>
-              )}
-            </select>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3">
+            <div className="font-semibold">Whisper Base INT8</div>
+            <div className="text-slate-500 mt-0.5">76.47 MB · Fast recognition path</div>
           </div>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3">
+            <div className="font-semibold">Whisper Small INT8</div>
+            <div className="text-slate-500 mt-0.5">240.32 MB · Accuracy &amp; fallback path</div>
+          </div>
+          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 p-3">
+            <div className="font-semibold">NLLB-200 Distilled INT8</div>
+            <div className="text-slate-500 mt-0.5">599.65 MB · Local English translation</div>
+          </div>
+        </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="device-select" className="block text-xs font-medium mb-1">
               Compute Device
@@ -195,25 +146,13 @@ export function Settings() {
               <option value="cuda">NVIDIA CUDA GPU</option>
             </select>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-500">
-          <span>
-            Active: <strong>{modelStatus?.model_name || form.selected_model}</strong>
-            {modelStatus?.active_model_size_mb ? ` (${modelStatus.active_model_size_mb} MB)` : ''} | Engine:{' '}
-            <strong>{modelStatus?.engine || 'faster_whisper'}</strong> | Status:{' '}
-            <strong>{modelStatus?.state || 'unloaded'}</strong> | CUDA:{' '}
-            <strong>{modelStatus?.cuda_available ? 'Yes' : 'No (CPU)'}</strong>
-          </span>
-          <button
-            type="button"
-            onClick={handleLoadSelectedModel}
-            disabled={switchingModel}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-300 dark:border-indigo-700 px-3 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
-          >
-            {switchingModel && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {switchingModel ? 'Loading Model...' : 'Load / Warm Up Model'}
-          </button>
+          <div className="flex items-end text-xs text-slate-500 pb-2">
+            <span>
+              Active: <strong>{modelStatus?.model_name || 'auto'}</strong> | Strategy:{' '}
+              <strong>{String((v1Status as { loading_strategy?: string } | null)?.loading_strategy || 'memory_aware')}</strong> | CUDA:{' '}
+              <strong>{modelStatus?.cuda_available ? 'Yes' : 'No (CPU)'}</strong>
+            </span>
+          </div>
         </div>
       </section>
 
