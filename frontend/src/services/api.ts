@@ -224,3 +224,46 @@ export async function fetchMetricsV1() {
   const { data } = await api.get('/v1/metrics');
   return data;
 }
+
+export type ModuleEndpointKey = 'tiny' | 'base' | 'small' | 'auto-best';
+
+export interface ModuleProcessResult {
+  module: string;
+  source_text: string;
+  english_text: string;
+  detected_language: string;
+  language_probability: number | null;
+  selected_model: string;
+  translation_engine: string;
+  target_language: string;
+  output_language: string;
+  bypassed_nllb: boolean;
+  model_selection_reason: string;
+  quality_score: number;
+  quality_classification: string;
+  lifecycle_steps: string[];
+  processing_status: string;
+  transcription_ms: number;
+  translation_ms: number;
+  total_duration_ms: number;
+  correlation_id: string;
+  model_comparison?: Array<{
+    model: string;
+    quality_score: number;
+    classification: string;
+    detected_language: string;
+    transcription_ms: number;
+    has_text: boolean;
+  }>;
+}
+
+export async function processModuleAudio(
+  moduleKey: ModuleEndpointKey,
+  file: Blob,
+  filename = 'recording.webm'
+): Promise<ModuleProcessResult> {
+  const form = new FormData();
+  form.append('file', file, filename);
+  const { data } = await api.post(`/v1/modules/${moduleKey}/process`, form);
+  return data;
+}

@@ -411,8 +411,8 @@ class ModelManager:
                     evicted.append(key)
         return evicted
 
-    def get_whisper_model_sync(self, target: Literal["base", "small"]) -> tuple[WhisperModel, float]:
-        """Thread-safe lazy loader for Whisper Base INT8 or Small INT8 with RAM-aware eviction."""
+    def get_whisper_model_sync(self, target: Literal["tiny", "base", "small"]) -> tuple[WhisperModel, float]:
+        """Thread-safe lazy loader for Whisper Tiny/Base/Small INT8 with RAM-aware eviction."""
         with self._thread_lock:
             if self._model is not None and self._model_name == target and self._state == "ready":
                 self._last_used_at[target] = time.time()
@@ -455,6 +455,10 @@ class ModelManager:
 
         _, avail_ram_mb = get_system_ram_mb()
         with self._thread_lock:
+            tiny_loaded = (
+                (self._model is not None and self._model_name == "tiny" and self._state == "ready")
+                or ("tiny" in self._routed_models)
+            )
             base_loaded = (
                 (self._model is not None and self._model_name == "base" and self._state == "ready")
                 or ("base" in self._routed_models)
@@ -466,7 +470,12 @@ class ModelManager:
             nllb_loaded = fallback_translator.is_loaded()
             loaded_models = [
                 name
-                for name, flag in (("base", base_loaded), ("small", small_loaded), ("nllb-200-int8", nllb_loaded))
+                for name, flag in (
+                    ("tiny", tiny_loaded),
+                    ("base", base_loaded),
+                    ("small", small_loaded),
+                    ("nllb-200-int8", nllb_loaded),
+                )
                 if flag
             ]
             active_models = [k for k, v in self._active_refs.items() if v > 0]
@@ -478,6 +487,14 @@ class ModelManager:
                 "active_models": active_models,
                 "active_refs": dict(self._active_refs),
                 "models": {
+                    "whisper_tiny_int8": {
+                        "model_id": "tiny",
+                        "quantization": "int8",
+                        "approx_size_mb": 42.26,
+                        "loaded": tiny_loaded,
+                        "active_requests": self._active_refs.get("tiny", 0),
+                        "load_time_ms": self._routed_load_times_ms.get("tiny"),
+                    },
                     "whisper_base_int8": {
                         "model_id": "base",
                         "quantization": "int8",

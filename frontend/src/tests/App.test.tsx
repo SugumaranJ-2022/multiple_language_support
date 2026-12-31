@@ -72,4 +72,14 @@ describe('LinguaVoice AI Frontend', () => {
     expect(screen.getByLabelText(/Performance Profile/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Reset Conversation/i })).toBeInTheDocument();
   });
+
+  it('navigates to Model Modules and renders all four separate Whisper+NLLB modules', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: /Model Modules/i }));
+    expect(screen.getByRole('heading', { name: /Dedicated Speech-to-English Modules/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Module 1: Whisper Tiny/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Module 2: Whisper Base/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Module 3: Whisper Small/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Module 4: Auto-Best/i })).toBeInTheDocument();
+  });
 });

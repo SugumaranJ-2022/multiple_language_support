@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-WhisperTier = Literal["base", "small"]
+WhisperTier = Literal["tiny", "base", "small"]
 
 # Preserved Phase 6.2 / Phase 7 measured WER benchmarks (not universal guarantees)
 BENCHMARK_WER_PRIORS: dict[str, dict[str, float | str]] = {

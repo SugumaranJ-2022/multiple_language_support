@@ -159,3 +159,11 @@ async def get_models_status_v1() -> dict:
 async def get_metrics_v1() -> dict:
     """Return runtime latency, model usage, switching frequency, and resource utilization."""
     return orchestrator_metrics.snapshot()
+
+
+from app.api.v1.modules import auto_best_router, base_router, small_router, tiny_router  # noqa: E402
+
+router.include_router(tiny_router)
+router.include_router(base_router)
+router.include_router(small_router)
+router.include_router(auto_best_router)

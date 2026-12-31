@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   Mic,
+  Layers,
   Users,
   History,
   Settings,
@@ -16,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 
 const NAV_ITEMS = [
   { to: '/live', label: 'Live Translator', icon: Mic },
+  { to: '/modules', label: 'Model Modules', icon: Layers },
   { to: '/conversation', label: 'Conversation Mode', icon: Users },
   { to: '/history', label: 'History', icon: History },
   { to: '/settings', label: 'Settings', icon: Settings },

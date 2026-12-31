@@ -263,6 +263,254 @@ class IntelligentModelOrchestrator:
             status=final_status,
         )
 
+    async def process_audio_with_tier(
+        self,
+        tier: WhisperTier,
+        samples: np.ndarray,
+        duration_seconds: float,
+        rms_level: float,
+        peak_level: float,
+        is_silent: bool,
+        is_clipped: bool,
+    ) -> OrchestrationResult:
+        """Dedicated single-model pipeline: Whisper (tiny|base|small) -> NLLB-200 English-only."""
+        t_start = time.perf_counter()
+        cpu_sampler = CpuWindowSampler()
+        corr_id = request_id_ctx.get()
+        if corr_id in ("-", "", None):
+            corr_id = str(uuid.uuid4())[:8]
+
+        audio_sig = compute_audio_signals(samples, duration_seconds, rms_level, peak_level, is_silent, is_clipped)
+        steps = ["Audio received", "Audio preprocessing", f"Transcribing with Whisper {tier.title()} INT8"]
+        if audio_sig.is_silent:
+            empty_q = transcription_quality_service.evaluate("", duration_seconds, "unknown", is_silent_audio=True)
+            return OrchestrationResult(
+                correlation_id=corr_id,
+                english_text="",
+                source_text="",
+                detected_language="unknown",
+                language_probability=None,
+                selected_model=tier,
+                initial_model=tier,
+                model_selection_reason=f"Dedicated Whisper {tier.title()} INT8 module: no speech detected.",
+                retry_triggered=False,
+                retry_reason=None,
+                quality_assessment=empty_q,
+                translation=None,
+                audio_signals=audio_sig,
+                lifecycle_steps=[*steps, "Completed"],
+                transcription_ms=0.0,
+                translation_ms=0.0,
+                total_duration_ms=round((time.perf_counter() - t_start) * 1000.0, 2),
+                status="no_speech",
+            )
+
+        t_stt = time.perf_counter()
+        stt_res = await self._transcribe_with_model(tier, samples, duration_seconds)
+        transcription_ms = round((time.perf_counter() - t_stt) * 1000.0, 2)
+        detected_lang = stt_res.language_metadata.primary_language
+        assessment = transcription_quality_service.evaluate(
+            text=stt_res.original_text,
+            audio_duration_seconds=duration_seconds,
+            detected_language=detected_lang,
+            avg_logprob=self._mean_logprob(stt_res),
+            is_silent_audio=(stt_res.status == "no_speech"),
+        )
+
+        translation_out: EnglishTranslationOutput | None = None
+        translation_ms = 0.0
+        english_text = ""
+        final_status = "completed"
+        if stt_res.status == "no_speech" or not stt_res.original_text.strip():
+            final_status = "no_speech"
+        else:
+            steps.extend(["Translating through NLLB-200 Distilled", "Validating English output"])
+            translation_out = await asyncio.to_thread(
+                nllb_translation_service.translate_to_english,
+                stt_res.original_text,
+                detected_lang,
+            )
+            translation_ms = translation_out.translation_ms
+            if translation_out.is_valid_english:
+                english_text = translation_out.english_text
+            else:
+                final_status = "translation_failed"
+
+        steps.append("Completed")
+        total_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+        from app.services.metrics import orchestrator_metrics
+
+        orchestrator_metrics.record_request(
+            selected_model=tier,
+            retry_triggered=False,
+            transcription_ms=transcription_ms,
+            translation_ms=translation_ms,
+            total_ms=total_ms,
+            success=(final_status != "translation_failed"),
+            cpu_percent=cpu_sampler.sample_percent(),
+        )
+        return OrchestrationResult(
+            correlation_id=corr_id,
+            english_text=english_text,
+            source_text=stt_res.original_text,
+            detected_language=detected_lang,
+            language_probability=stt_res.language_metadata.confidence,
+            selected_model=tier,
+            initial_model=tier,
+            model_selection_reason=f"Dedicated Whisper {tier.title()} INT8 -> NLLB-200 Distilled (English-only).",
+            retry_triggered=False,
+            retry_reason=None,
+            quality_assessment=assessment,
+            translation=translation_out,
+            audio_signals=audio_sig,
+            lifecycle_steps=steps,
+            transcription_ms=transcription_ms,
+            translation_ms=translation_ms,
+            total_duration_ms=total_ms,
+            status=final_status,
+        )
+
+    async def process_audio_auto_best_three(
+        self,
+        samples: np.ndarray,
+        duration_seconds: float,
+        rms_level: float,
+        peak_level: float,
+        is_silent: bool,
+        is_clipped: bool,
+    ) -> tuple[OrchestrationResult, list[dict]]:
+        """Module 4: Evaluate Whisper Tiny, Base, and Small INT8, pick the best output, translate via NLLB-200."""
+        t_start = time.perf_counter()
+        cpu_sampler = CpuWindowSampler()
+        corr_id = request_id_ctx.get()
+        if corr_id in ("-", "", None):
+            corr_id = str(uuid.uuid4())[:8]
+
+        audio_sig = compute_audio_signals(samples, duration_seconds, rms_level, peak_level, is_silent, is_clipped)
+        if audio_sig.is_silent:
+            empty_q = transcription_quality_service.evaluate("", duration_seconds, "unknown", is_silent_audio=True)
+            res = OrchestrationResult(
+                correlation_id=corr_id,
+                english_text="",
+                source_text="",
+                detected_language="unknown",
+                language_probability=None,
+                selected_model="base",
+                initial_model="tiny",
+                model_selection_reason="Auto-Best (Tiny/Base/Small): no speech detected.",
+                retry_triggered=False,
+                retry_reason=None,
+                quality_assessment=empty_q,
+                translation=None,
+                audio_signals=audio_sig,
+                lifecycle_steps=["Audio received", "Evaluating audio", "Completed"],
+                transcription_ms=0.0,
+                translation_ms=0.0,
+                total_duration_ms=round((time.perf_counter() - t_start) * 1000.0, 2),
+                status="no_speech",
+            )
+            return res, []
+
+        candidates: list[tuple[WhisperTier, SourceTranscriptionResult, TranscriptionQualityAssessment, float]] = []
+        comparison: list[dict] = []
+        tie_bonus = {"small": 0.02, "base": 0.01, "tiny": 0.0}
+
+        t_stt_all = time.perf_counter()
+        for tier in ("tiny", "base", "small"):
+            t_one = time.perf_counter()
+            stt_res = await self._transcribe_with_model(tier, samples, duration_seconds)
+            elapsed_ms = round((time.perf_counter() - t_one) * 1000.0, 2)
+            q = transcription_quality_service.evaluate(
+                text=stt_res.original_text,
+                audio_duration_seconds=duration_seconds,
+                detected_language=stt_res.language_metadata.primary_language,
+                avg_logprob=self._mean_logprob(stt_res),
+                is_silent_audio=(stt_res.status == "no_speech"),
+            )
+            candidates.append((tier, stt_res, q, elapsed_ms))
+            comparison.append(
+                {
+                    "model": tier,
+                    "quality_score": q.quality_score,
+                    "classification": q.classification,
+                    "detected_language": stt_res.language_metadata.primary_language,
+                    "transcription_ms": elapsed_ms,
+                    "has_text": bool(stt_res.original_text.strip()),
+                }
+            )
+        transcription_ms = round((time.perf_counter() - t_stt_all) * 1000.0, 2)
+
+        best_tier, best_stt, best_q, _ = max(
+            candidates,
+            key=lambda item: (
+                1 if item[2].classification != "no_speech" and bool(item[1].original_text.strip()) else 0,
+                item[2].quality_score + tie_bonus[item[0]],
+            ),
+        )
+        detected_lang = best_stt.language_metadata.primary_language
+        translation_out: EnglishTranslationOutput | None = None
+        translation_ms = 0.0
+        english_text = ""
+        final_status = "completed"
+
+        if best_stt.status == "no_speech" or not best_stt.original_text.strip():
+            final_status = "no_speech"
+        else:
+            translation_out = await asyncio.to_thread(
+                nllb_translation_service.translate_to_english,
+                best_stt.original_text,
+                detected_lang,
+            )
+            translation_ms = translation_out.translation_ms
+            if translation_out.is_valid_english:
+                english_text = translation_out.english_text
+            else:
+                final_status = "translation_failed"
+
+        total_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
+        from app.services.metrics import orchestrator_metrics
+
+        orchestrator_metrics.record_request(
+            selected_model=best_tier,
+            retry_triggered=(best_tier != "tiny"),
+            transcription_ms=transcription_ms,
+            translation_ms=translation_ms,
+            total_ms=total_ms,
+            success=(final_status != "translation_failed"),
+            cpu_percent=cpu_sampler.sample_percent(),
+        )
+        res = OrchestrationResult(
+            correlation_id=corr_id,
+            english_text=english_text,
+            source_text=best_stt.original_text,
+            detected_language=detected_lang,
+            language_probability=best_stt.language_metadata.confidence,
+            selected_model=best_tier,
+            initial_model="tiny",
+            model_selection_reason=(
+                f"Auto-Best evaluated Tiny, Base, and Small INT8; selected Whisper {best_tier.title()} INT8 "
+                f"(quality={best_q.quality_score}) -> NLLB-200 Distilled."
+            ),
+            retry_triggered=(best_tier != "tiny"),
+            retry_reason=None,
+            quality_assessment=best_q,
+            translation=translation_out,
+            audio_signals=audio_sig,
+            lifecycle_steps=[
+                "Audio received",
+                "Evaluating Whisper Tiny, Base & Small INT8",
+                f"Selected best model: Whisper {best_tier.title()} INT8",
+                "Translating through NLLB-200 Distilled",
+                "Validating English output",
+                "Completed",
+            ],
+            transcription_ms=transcription_ms,
+            translation_ms=translation_ms,
+            total_duration_ms=total_ms,
+            status=final_status,
+        )
+        return res, comparison
+
     async def _transcribe_with_model(
         self,
         target: WhisperTier,
